@@ -53,13 +53,19 @@ class R:
             # shaped with its letter
             return '<span class="ak"><span class="%s">%s</span>%s%s<span class="sv">%s</span></span>' % (
                 ' '.join(cls), m.group(1), m.group(2), m.group(4), marks)
-        parts, last = [], 0
-        for m in GR_AKSHARA.finditer(out):
-            parts.append(e(out[last:m.start()]))
-            parts.append(wrap(m))
-            last = m.end()
-        parts.append(e(out[last:]))
-        return ''.join(parts)
+        def akshara_html(word):
+            parts, last = [], 0
+            for m in GR_AKSHARA.finditer(word):
+                parts.append(e(word[last:m.start()]))
+                parts.append(wrap(m))
+                last = m.end()
+            parts.append(e(word[last:]))
+            return ''.join(parts)
+        # each word is one unbreakable unit: the akshara spans must not open
+        # line breaks inside a word
+        return ''.join(tok if not tok.strip() else
+                       ('<span class="w">%s</span>' % akshara_html(tok) if GR_AKSHARA.search(tok) else e(tok))
+                       for tok in re.split(r'(\s+)', out))
 
     def url(self, path='', code=None):
         return '%s%s/%s' % (self.base, code or self.c, (path.strip('/') + '/') if path else '')
