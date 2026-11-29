@@ -110,9 +110,20 @@ def agastya():
     f.save(os.path.join(OUT, 'AgastyaSerifVedic.woff2'))
 
 
+def grantha():
+    """Noto Serif Grantha as one file (unchanged). Google serves it split by
+    unicode-range, so the no-break space that carries the centred svaras
+    (render.py) would come from another font and the marks would break."""
+    f = google('Noto+Serif+Grantha')
+    assert 0xA0 in f.getBestCmap() and 0x1CF4 in f.getBestCmap()
+    f.flavor = 'woff2'
+    f.save(os.path.join(OUT, 'NotoSerifGrantha.woff2'))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     tamil()
     agastya()
+    grantha()
     for n in sorted(os.listdir(OUT)):
         print(n, os.path.getsize(os.path.join(OUT, n)))

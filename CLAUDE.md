@@ -12,7 +12,8 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
   to bring Tamil readers to the lossless Tamil-Grantha. **No IAST**, anywhere (the editor, 2026-11-29).
 - **ꣳ ꣴ** stay as signs in every script except Grantha, which has its own letters (U+1135E/F).
 - **Grantha svaras** follow Grantha Yajurveda books: svarita = candra above U+1CF4, dīrgha svarita
-  = single stroke U+0951, anudātta = bar below. Confirmed on the editor's Grantha TA sample.
+  = single stroke U+0951, anudātta = bar below. Confirmed on the editor's Grantha TA sample. The svara
+  goes before the visarga, and is drawn centred over the whole conjunct (the editor, 2026-11-29; see README).
 - **Tamil-Grantha** is Malayalam code points drawn by Agastya Serif. Copying its text gives Malayalam.
 - Every change to `tt/lipi.py` needs a case in `tests/test_lipi.py`; the font test must stay at
   zero dotted circles and zero missing glyphs.
@@ -36,4 +37,4 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
 - Āraṇyaka 8–9 (Brahmānanda, Bhṛgu Vallī) have no `\anuvakamend`; their `॥N॥\ip` ends are read as anuvāka
   ends (`ends_from_numbers` in `tt/corpus.py`). Adding `\anuvakamend` in the .tex would be cleaner.
 - The sūkta sources (`MANTRAS` in `tt/corpus.py`) are filled only where certain; the rest are blank.
-- Grantha: check where the candra lands on long conjuncts against print.
+- Grantha: the centring hack (README) to be checked against print by the editor.

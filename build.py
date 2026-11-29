@@ -145,7 +145,8 @@ def lipi_page(base):
     varga = ''.join('<tr><td class="s-dv">%s</td><td class="s-tg">%s</td><td class="s-ta">%s</td></tr>' % (
         e(v), e(to('tg', v)), e(to('ta', v))) for v in VARGA)
     fonts = ''.join('<style>@font-face{font-family:"%s";src:url(%sstatic/fonts/%s) format("woff2")}</style>' % (f, base, n)
-                    for f, n in (('Agastya Serif Vedic', 'AgastyaSerifVedic.woff2'), ('Vedic Tamil Serif', 'VedicTamilSerif.woff2')))
+                    for f, n in (('Agastya Serif Vedic', 'AgastyaSerifVedic.woff2'), ('Vedic Tamil Serif', 'VedicTamilSerif.woff2'),
+                                 ('Grantha Serif Whole', 'NotoSerifGrantha.woff2')))
     fams = 'Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Telugu&family=Noto+Serif+Kannada&family=Noto+Serif+Malayalam&family=Noto+Serif+Grantha&family=Noto+Serif+Tamil&family=Hanken+Grotesk:wght@400;500;600;700'
     body = ('<div class="wrap narrow"><h1>Scripts and svaras</h1>'
             '<p class="lede">Sanskrit recitation depends on exact sound, so this site uses only Indian scripts that write every sound '

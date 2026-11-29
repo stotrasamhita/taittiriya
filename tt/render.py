@@ -1,6 +1,6 @@
 """HTML for every page, one tree per script."""
 import html, json, re
-from .lipi import to, SCRIPTS, ORDER
+from .lipi import to, SCRIPTS, ORDER, GR_AKSHARA
 from .corpus import GROUPS
 
 GF = 'https://fonts.googleapis.com/css2?family='
@@ -8,10 +8,10 @@ UI_FONT = 'Hanken+Grotesk:wght@400;500;600;700'
 DEVA = 'Noto+Serif+Devanagari:wght@400;600'
 FONTS = {  # Google families per script (the patched ones are self-hosted)
     'dv': [DEVA], 'te': ['Noto+Serif+Telugu', DEVA], 'kn': ['Noto+Serif+Kannada', DEVA],
-    'ml': ['Noto+Serif+Malayalam', DEVA], 'gr': ['Noto+Serif+Grantha', DEVA],
+    'ml': ['Noto+Serif+Malayalam', DEVA], 'gr': [DEVA],
     'tg': [DEVA], 'ta': ['Noto+Serif+Tamil', DEVA],
 }
-SELF = {'tg': ('Agastya Serif Vedic', 'AgastyaSerifVedic.woff2'), 'ta': ('Vedic Tamil Serif', 'VedicTamilSerif.woff2')}
+SELF = {'gr': ('Grantha Serif Whole', 'NotoSerifGrantha.woff2'), 'tg': ('Agastya Serif Vedic', 'AgastyaSerifVedic.woff2'), 'ta': ('Vedic Tamil Serif', 'VedicTamilSerif.woff2')}
 SECTIONS = [('samhita', 'Saṃhitā', 'संहिता'), ('brahmanam', 'Brāhmaṇa', 'ब्राह्मणम्'),
             ('aranyakam', 'Āraṇyaka', 'आरण्यकम्'), ('kathakam', 'Kāṭhaka', 'काठकम्'),
             ('suktani', 'Sūktas & mantras', 'सूक्तानि')]
@@ -31,6 +31,27 @@ class R:
 
     def t(self, dev):
         return e(to(self.c, dev))
+
+    def t_text(self, dev):
+        """Running text. In Grantha each akshara with svaras is wrapped so the
+        marks can be centred over the whole conjunct: the real marks stay in
+        the text (hidden, so copying and search keep them) and CSS draws them
+        again from data-a (above) / data-b (below)."""
+        out = to(self.c, dev)
+        if self.c != 'gr':
+            return e(out)
+        def wrap(m):
+            # the visarga goes inside the akshara, before the hidden marks, so it is
+            # shaped with its letter
+            return '<span class="ak"><span class="cj" data-m="\u00a0%s">%s</span>%s%s<span class="sv">%s</span></span>' % (
+                m.group(3), m.group(1), m.group(2), m.group(4), m.group(3))
+        parts, last = [], 0
+        for m in GR_AKSHARA.finditer(out):
+            parts.append(e(out[last:m.start()]))
+            parts.append(wrap(m))
+            last = m.end()
+        parts.append(e(out[last:]))
+        return ''.join(parts)
 
     def url(self, path='', code=None):
         return '%s%s/%s' % (self.base, code or self.c, (path.strip('/') + '/') if path else '')
@@ -107,7 +128,7 @@ class R:
         out = []
         for tag, txt in line:
             # Latin text (stage directions such as "(touch right cheek…)") in the UI face
-            t = ''.join('<span class="en">%s</span>' % e(part) if LATIN.fullmatch(part) else self.t(part)
+            t = ''.join('<span class="en">%s</span>' % e(part) if LATIN.fullmatch(part) else self.t_text(part)
                         for part in LATIN_SPLIT.split(txt) if part)
             for tg in [x for x in tag.split('/') if x]:
                 t = '<%s>%s</%s>' % (tg, t, tg)

@@ -14,7 +14,7 @@ GOLD = {
     'ml': 'ഓം പുരു॑ഷ ഏ॒വേദꣳ സര്വമ്᳚। അതോ॒ ജ്യായാꣴ॑ശ്ച॒ പൂരു॑ഷഃ। ബര്‌ഹി॒ഷാ സോ᳚ഽഗ്നയേ॑ പ്രത്യു॑ഷ്ട॒ꣳ॒ രക്ഷഃ॑॥',
     'tg': 'ഓം പുരു॑ഷ ഏ॒വേദꣳ സര്വമ്᳚। അതോ॒ ജ്യായാꣴ॑ശ്ച॒ പൂരു॑ഷഃ। ബര്‌ഹി॒ഷാ സോ᳚ഽഗ്നയേ॑ പ്രത്യു॑ഷ്ട॒ꣳ॒ രക്ഷഃ॑॥',
     # svarita = candra above, dirgha svarita = single stroke, Grantha Vedic anusvaras
-    'gr': '𑍐 𑌪𑍁𑌰𑍁᳴𑌷 𑌏॒𑌵𑍇𑌦𑍞 𑌸𑌰𑍍𑌵𑌮𑍍॑। 𑌅𑌤𑍋॒ 𑌜𑍍𑌯𑌾𑌯𑌾𑍟᳴𑌶𑍍𑌚॒ 𑌪𑍂𑌰𑍁᳴𑌷𑌃। 𑌬𑌰𑍍‌𑌹𑌿॒𑌷𑌾 𑌸𑍋॑𑌽𑌗𑍍𑌨𑌯𑍇᳴ 𑌪𑍍𑌰𑌤𑍍𑌯𑍁᳴𑌷𑍍𑌟॒𑍞॒ 𑌰𑌕𑍍𑌷𑌃᳴॥',
+    'gr': '𑍐 𑌪𑍁𑌰𑍁᳴𑌷 𑌏॒𑌵𑍇𑌦𑍞 𑌸𑌰𑍍𑌵𑌮𑍍॑। 𑌅𑌤𑍋॒ 𑌜𑍍𑌯𑌾𑌯𑌾𑍟᳴𑌶𑍍𑌚॒ 𑌪𑍂𑌰𑍁᳴𑌷𑌃। 𑌬𑌰𑍍‌𑌹𑌿॒𑌷𑌾 𑌸𑍋॑𑌽𑌗𑍍𑌨𑌯𑍇᳴ 𑌪𑍍𑌰𑌤𑍍𑌯𑍁᳴𑌷𑍍𑌟॒𑍞॒ 𑌰𑌕𑍍𑌷᳴𑌃॥',
 }
 
 
@@ -31,6 +31,14 @@ class Lipi(unittest.TestCase):
         self.assertIn('ஸ்தி॒²ரை', t)    # digit after the vowel sign
         self.assertIn('ப॒⁴த்³ரம்', t)   # anusvara printed plain, no ²
         self.assertNotIn('ரு²', to('ta', 'ऋ॒तम्'))
+
+    def test_grantha_visarga_and_akshara(self):
+        from tt.lipi import GR_AKSHARA
+        self.assertTrue(to('gr', 'वः॑').endswith('\u1cf4\U00011303'))   # svara before the visarga
+        m = GR_AKSHARA.search(to('gr', 'श्रेष्ठ॑'))
+        self.assertEqual(m.group(1), to('gr', 'ष्ठ'))                  # the whole conjunct
+        m = GR_AKSHARA.search(to('gr', 'त्वा॑'))
+        self.assertEqual((m.group(1), m.group(2)), (to('gr', 'त्व'), to('gr', 'ा')))
 
     def test_every_mark_survives(self):
         for code in ('te', 'kn', 'ml', 'tg', 'ta'):

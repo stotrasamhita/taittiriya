@@ -25,7 +25,7 @@
 .s-te { --f-text: "Noto Serif Telugu", "Noto Serif Devanagari", serif; --lh: 2.3; }
 .s-kn { --f-text: "Noto Serif Kannada", "Noto Serif Devanagari", serif; --lh: 2.3; }
 .s-ml { --f-text: "Noto Serif Malayalam", "Noto Serif Devanagari", serif; }
-.s-gr { --f-text: "Noto Serif Grantha", "Noto Serif Devanagari", serif; --lh: 2.45; }
+.s-gr { --f-text: "Grantha Serif Whole", "Noto Serif Devanagari", serif; --lh: 2.45; }
 .s-tg { --f-text: "Agastya Serif Vedic", serif; --lh: 2.25; }
 .s-ta { --f-text: "Vedic Tamil Serif", "Noto Serif Tamil", "Noto Serif Devanagari", serif; --lh: 2.3; }
 td.s-dv, td.s-te, td.s-kn, td.s-ml, td.s-gr, td.s-tg, td.s-ta, a.chip { font-family: var(--f-text); }
@@ -165,3 +165,12 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .pagefind-ui__result-title { font-family: var(--f-ui); }
 .pagefind-ui__result-excerpt { font-size: 18px !important; line-height: 2 !important; }
 .txt .en { font-family: var(--f-ui); font-size: .72em; color: var(--muted); }
+
+/* Grantha: svaras centred over the whole conjunct (render.py, t_text). The real
+   marks stay in the text at size 0; the visible ones are drawn here. */
+.s-gr .ak { white-space: nowrap; }
+.s-gr .cj { position: relative; }
+.s-gr .sv { font-size: 0; }
+.s-gr .cj[data-m]::before { content: attr(data-m); position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  line-height: normal; pointer-events: none; }
+.nosv .s-gr .cj::before { display: none; }

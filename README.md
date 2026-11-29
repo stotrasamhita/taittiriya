@@ -52,9 +52,11 @@ hand. In the repo settings, Pages must use **GitHub Actions** as its source.
 |---|---|---|---|
 | Devanagari | anudātta ॒ below, svarita ॑ above, dīrgha svarita ᳚ | signs | Noto Serif Devanagari |
 | Telugu, Kannada, Malayalam | as in Devanagari | kept as signs | Noto Serif (Telugu / Kannada / Malayalam); the signs come from the Devanagari font |
-| Grantha | svarita = candra above (U+1CF4), dīrgha svarita = single stroke (U+0951), anudātta below, as in Grantha Yajurveda books | Grantha letters U+1135E/F | Noto Serif Grantha |
+| Grantha | svarita = candra above (U+1CF4), dīrgha svarita = single stroke (U+0951), anudātta below, as in Grantha Yajurveda books; the svara goes before the visarga, and is drawn centred over the whole conjunct | Grantha letters U+1135E/F | Noto Serif Grantha, self-hosted as one file |
 | Tamil-Grantha | as in Devanagari | signs | Agastya Serif (Vinodh Rajan), patched with ꣴ. The text is stored in Malayalam code points and drawn as Tamil + Grantha letters |
 | Tamil (3 texts) | as in Devanagari; the svara goes on the letter, before the superscript digit and before the visarga | signs | Noto Serif Tamil, patched with the svaras and mark anchors (no Google Tamil font has svaras) |
+
+**Centred Grantha svaras.** HarfBuzz attaches a mark to one glyph, so Noto puts the candra on the last glyph of a conjunct. `render.py` wraps each Grantha akṣara that carries svaras: the real marks stay in the text at size 0 (copying and search keep them), and CSS draws them again, on a no-break space, centred over the consonant cluster (`.cj::before`). This is why Noto Serif Grantha is self-hosted: Google splits it by unicode-range and the no-break space would come from another file.
 
 Tamil prints anusvāra as plain ம் and ṛ as plain ரு, as Tamil Vedic books do.
 

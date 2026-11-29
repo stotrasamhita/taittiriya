@@ -34,6 +34,7 @@
     document.body.classList.toggle('flow', prefs.lines === false);
     if (prefs.size) doc.style.setProperty('--fs', prefs.size + 'px');
     svaras(prefs.svara !== false);
+    document.body.classList.toggle('nosv', prefs.svara === false);
   }
   function bind(id, key, prop) {
     var el = document.getElementById(id); if (!el) return;

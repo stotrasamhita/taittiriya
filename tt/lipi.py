@@ -65,6 +65,8 @@ def to(code, dev):
         s = s.replace('', '।').replace('', '॥')
     if code == 'gr':
         s = s.replace('', '\U0001135e').replace('', '\U0001135f')
+        # the svara sits on the letter, before the visarga (वः॑ -> 𑌵॑𑌃)
+        s = re.sub('(\U00011303)(%s+)' % MARKS, r'\2\1', s)
         table = BACK_GRANTHA
     else:
         table = BACK
@@ -76,3 +78,13 @@ def to(code, dev):
 def plain(text):
     """Text without svaras, for search."""
     return SVARA_RE.sub('', text).replace('‌', '')
+
+
+# A Grantha akshara carrying svaras: the consonant cluster (or vowel / Vedic
+# anusvara), its vowel signs, then the marks. render.py centres the marks over
+# the cluster instead of leaving them on its last glyph.
+GR_CONS = '[\U00011315-\U00011339]\U0001133c?'
+GR_AKSHARA = re.compile(
+    '((?:%s(?:\U0001134d\u200c?%s)*|[\U00011305-\U00011314\U0001135e\U0001135f]))'
+    '([\U0001133e-\U0001134c\U00011357\U00011362\U00011363\U00011300-\U00011302]*)'
+    '([\u0951\u0952\u1cf4]+)(\U00011303?)' % (GR_CONS, GR_CONS))
