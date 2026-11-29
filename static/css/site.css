@@ -182,3 +182,27 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .s-gr .cj.sv-d::before { top: calc(var(--ct) - .1em); width: var(--gx); height: .3em; background: currentColor; }
 .nosv .s-gr .cj::before { display: none; }
 .nosv .s-gr .cj.sv-a { background: none; }
+
+/* Grantha stacks conjuncts well below the baseline (and Tamil-Grantha a little):
+   give every line outside the reading text room for the deepest stack. */
+.s-gr :is(h1, h2, h3, .brand .d, .hero .first, .card .cd, .pt, .pw, .tw, .sub, .end, .pend, .cite, .center, .chip, .crumbs, .tn) { line-height: 1.9; }
+.s-gr .hero h1 { line-height: 1.6; padding-bottom: .25em; }
+.s-gr .brand { align-items: center; }
+.s-gr .brand .d { padding-bottom: .15em; }
+.s-gr .toc a, .s-gr .plist a, .s-gr .mlist a { align-items: center; }
+.s-gr .toc .tw { padding-bottom: .2em; }
+.s-tg :is(h1, .hero h1, .brand .d, .card .cd, .pt, .tw) { line-height: 1.6; }
+.prose { font-size: 16px; line-height: 1.7; }
+.prose h1 { margin-bottom: 14px; }
+.prose h2 { font-size: 20px; color: var(--head); margin: 28px 0 8px; }
+.prose p, .prose li { max-width: 68ch; }
+.install { font: 600 13px var(--f-ui); background: var(--on-brand); color: var(--brand); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; margin-left: auto; }
+.install:not([hidden]) + .pick { margin-left: 0; }
+.offline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 18px; font-size: 13px; color: var(--muted); }
+.offline:empty { display: none; }
+.offline button { font: 500 13px var(--f-ui); border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.offline button:hover { border-color: var(--accent); }
+.offline small { color: var(--muted); }
+.offline .st { color: var(--accent); font-weight: 600; }
+/* wide scripts: keep the section names on one line in the home cards */
+:is(.s-gr, .s-tg, .s-ml, .s-ta) .card .cd { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
