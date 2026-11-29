@@ -10,7 +10,7 @@ ZWNJ = '‌'
 DEVA_DIGITS = '०१२३४५६७८९'
 
 # macro -> (number of mandatory args, has optional [arg])
-DROP0 = {'ip', 'clearpage', 'newpage', 'pagebreak', 'medskip', 'smallskip', 'bigskip', 'noindent',
+DROP0 = {'clearpage', 'newpage', 'pagebreak', 'medskip', 'smallskip', 'bigskip', 'noindent',
          'scriptsize', 'small', 'normalsize', 'large', 'Large', 'LARGE', 'footnotesize', 'tiny',
          'nopagebreak', 'centering', 'kandaend', 'resetShloka', 'clearemptydoublepage', 'ShlokaStrut',
          'par', 'relax', 'hfill', 'vfill', 'allowbreak', 'quad', 'qquad', 'blank', 'nextShloka',
@@ -224,6 +224,9 @@ class Scanner:
             if name != 'renewcommand' or nm not in ('sectionmark', 'chaptermark'):
                 self.macros[nm] = (int(n) if n else 0, body)
             return
+        if name == 'ip':
+            self.emit('ip')
+            return
         if name == 'tref':
             self.emit('ref', ref=self.group())
             return
@@ -281,6 +284,7 @@ class Scanner:
             return
         if name in KEEP1:
             self.optional()
+            self.optional()   # \makebox[w][pos]{...}
             inner = self.group()
             if name in ('mbox', 'makebox') and not inner.strip():
                 self.text(ZWNJ)

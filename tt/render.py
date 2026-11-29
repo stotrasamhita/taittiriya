@@ -20,6 +20,8 @@ LIPIS = MAIN + 'about/lipis/'
 REPO = 'https://github.com/stotrasamhita/vedamantra-book'
 
 e = html.escape
+LATIN = re.compile(r'[A-Za-z][A-Za-z0-9 ,.;:\'’/&-]*[A-Za-z.)]?')
+LATIN_SPLIT = re.compile(r'([A-Za-z][A-Za-z0-9 ,.;:\'’/&-]*[A-Za-z.]?)')
 
 
 class R:
@@ -104,7 +106,9 @@ class R:
     def runs(self, line):
         out = []
         for tag, txt in line:
-            t = self.t(txt)
+            # Latin text (stage directions such as "(touch right cheek…)") in the UI face
+            t = ''.join('<span class="en">%s</span>' % e(part) if LATIN.fullmatch(part) else self.t(part)
+                        for part in LATIN_SPLIT.split(txt) if part)
             for tg in [x for x in tag.split('/') if x]:
                 t = '<%s>%s</%s>' % (tg, t, tg)
             out.append(t)

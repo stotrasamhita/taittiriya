@@ -214,6 +214,22 @@ class Builder:
             anus[0]['plain'] = True
 
 
+def ends_from_numbers(evs):
+    """A praśna with no \\anuvakamend (Brahmānanda and Bhṛgu Vallī) closes each
+    anuvāka with ॥N॥\\ip instead: read those as the anuvāka ends."""
+    if any(e['k'] == 'end' for e in evs):
+        return evs
+    out = []
+    for e in evs:
+        if e['k'] == 'ip':
+            prev = next((x for x in reversed(out) if x['k'] == 't' and x['t'].strip()), None)
+            if prev and re.search(r'॥\s*[०-९]+\s*॥\s*$', prev['t']):
+                out.append({'k': 'end', 't': ''})
+                continue
+        out.append(e)
+    return out
+
+
 def split(events, level):
     """Split events at \\chapt / \\sect. Returns [(chapt, sect, events)]."""
     out, chapt, cur = [], None, None
@@ -277,6 +293,7 @@ def load(src):
     for fname, nums, name in ARANYAKA:
         parts = split(ev('aranyakas/%s.tex' % fname), 'sect')
         for n, (chapt, sect, evs) in zip(nums, parts):
+            evs = ends_from_numbers(evs)
             en = 'Āraṇyaka %d: %s' % (n, VALLI.get(n, name))
             pg = Page('aranyakam', [n], sect, en, pdf=PDF + 'aranyakas-pdf/%s.pdf' % fname)
             S['aranyakam'].append(build_page(pg, evs))

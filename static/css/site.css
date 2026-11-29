@@ -164,3 +164,4 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
   --pagefind-ui-background: var(--card); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--chip); }
 .pagefind-ui__result-title { font-family: var(--f-ui); }
 .pagefind-ui__result-excerpt { font-size: 18px !important; line-height: 2 !important; }
+.txt .en { font-family: var(--f-ui); font-size: .72em; color: var(--muted); }
