@@ -64,7 +64,7 @@ def home(r, S):
             ) % (r.t('तैत्तिरीयम्'), r.t(sample), lead, ''.join(cards),
                  ('<p class="books">Grantha books (PDF): ' + ' · '.join(
                      '%s <a href="%s%s.pdf">%s</a>' % (n, GR_PDF, f, lab) for n, f, lab in (
-                         ('Saṃhitā', 'SamhitaBook-kindle', 'Kindle'), ('Brāhmaṇa', 'BrahmanamBook-print', 'A5'),
+                         ('Saṃhitā', 'SamhitaBook-print', 'A5'), ('', 'SamhitaBook-kindle', 'Kindle'), ('Brāhmaṇa', 'BrahmanamBook-print', 'A5'),
                          ('', 'BrahmanamBook-kindle', 'Kindle'), ('Āraṇyaka', 'AraNyakabook-print', 'A5'),
                          ('', 'AraNyakabook-kindle', 'Kindle'), ('Mantras', 'vedamantrabook', 'A5'),
                          ('', 'vedamantrabook-kindle', 'Kindle'))) + '</p>') if c == 'gr' else '',
@@ -124,7 +124,17 @@ def section_index(r, S, sec):
         intro = ('<p class="lede">Sūktas and praśnas from the Saṃhitā and Āraṇyaka, with the daily rites and homa mantras, '
                  'as in the mantra book.</p>' if r.c != 'ta' else
                  '<p class="lede">The rest of the sūktas are in <a href="%s">Tamil-Grantha</a>.</p>' % r.url('suktani', 'tg'))
-    body = '<div class="wrap narrow">%s%s<div class="offline" data-sec="%s"></div>%s</div>' % (head, intro, sec, lst)
+    books = {'samhita': [('SamhitaBook-print', 'A5'), ('SamhitaBook-kindle', 'Kindle')],
+             'brahmanam': [('BrahmanamBook-print', 'A5'), ('BrahmanamBook-kindle', 'Kindle')],
+             'aranyakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
+             'kathakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
+             'suktani': [('vedamantrabook', 'A5'), ('vedamantrabook-kindle', 'Kindle')]}
+    whole = ''
+    if r.c == 'gr':
+        whole = '<p class="books">The whole %s in Grantha (PDF): %s</p>' % (
+            {'kathakam': 'Āraṇyaka with the Kāṭhaka', 'suktani': 'mantra book'}.get(sec, en),
+            ' · '.join('<a href="%s%s.pdf">%s</a>' % (GR_PDF, f, lab) for f, lab in books[sec]))
+    body = '<div class="wrap narrow">%s%s%s<div class="offline" data-sec="%s"></div>%s</div>' % (head, intro, whole, sec, lst)
     return r.page('%s · Taittirīya' % en, sec, body, on=sec)
 
 
