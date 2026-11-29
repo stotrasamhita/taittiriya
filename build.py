@@ -6,7 +6,7 @@
 import argparse, asyncio, json, os, re, shutil, sys, time
 from tt.corpus import load, GROUPS, ARANYAKA, VALLI, KATHAKA
 from tt.lipi import to, plain, SCRIPTS, ORDER
-from tt.render import R, SECTIONS, LIPIS, e, to_deva
+from tt.render import R, SECTIONS, e, to_deva
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TA_PATHS = {'', 'suktani', 'search'}
@@ -47,7 +47,7 @@ def home(r, S):
     if c == 'ta':
         lead = ('<p class="lede">Rudram, Camakam and the Puruṣa Sūktam in Tamil script. The whole corpus is in '
                 '<a href="%s">Tamil-Grantha</a>, which keeps every sound of the Sanskrit: Tamil letters, with Grantha letters '
-                'for the sounds Tamil does not write. <a href="%s">Why</a>.</p>' % (r.url('', 'tg'), LIPIS))
+                'for the sounds Tamil does not write. <a href="%s">Why</a>.</p>' % (r.url('', 'tg'), r.lipis))
     else:
         lead = ('<p class="lede">The Taittirīya śākhā of the Kṛṣṇa Yajurveda: Saṃhitā, Brāhmaṇa, Āraṇyaka and Kāṭhaka, '
                 'with the sūktas and daily mantras, svaras marked throughout. Read it in Devanagari, Telugu, Kannada, '
@@ -138,6 +138,18 @@ SAMPLE = 'स॒हस्र॑शीर्षा॒ पुरु॑षः। �
 VARGA = ['क ख ग घ ङ', 'च छ ज झ ञ', 'ट ठ ड ढ ण', 'त थ द ध न', 'प फ ब भ म', 'श ष स ह ळ', 'ऋ ॠ ऌ अं अः']
 
 
+def lipis_page(base):
+    """/about/lipis/: why read Sanskrit in an Indian script (content/lipis.md,
+    a paraphrase of StotraSamhita's two notes on IAST and on Tamil + Grantha)."""
+    import markdown
+    r = R(base, 'dv')
+    md = open(os.path.join(HERE, 'content', 'lipis.md'), encoding='utf-8').read().replace('BASE', base)
+    body = '<div class="wrap narrow prose">%s</div>' % markdown.markdown(md)
+    return (r.head('Why read Sanskrit in an Indian script · Taittirīya', '',
+                   'Why Sanskrit should be read in an Indian script rather than in Latin letters, and why Tamil readers should use Tamil + Grantha.')
+            + '<body class="s-dv">' + r.mast() + '<main id="main">' + body + '</main>' + r.foot())
+
+
 def lipi_page(base):
     r = R(base, 'dv')
     rows = ''.join('<tr><th>%s<br><small>%s</small></th><td class="s-%s" lang="%s">%s</td><td>%s</td></tr>' % (
@@ -161,7 +173,7 @@ def lipi_page(base):
             '<div class="tablewrap"><table class="varga"><thead><tr><th>Devanagari</th><th>Tamil-Grantha</th><th>Tamil with digits</th></tr></thead><tbody>%s</tbody></table></div>'
             '<p class="small">Tamil-Grantha is drawn by Agastya Serif (Vinodh Rajan, SIL Open Font License), which shows the text '
             'stored in Malayalam code points as Tamil and Grantha letters. Copying the text gives Malayalam.</p>'
-            '</div>') % (LIPIS, rows, varga)
+            '</div>') % (r.lipis, rows, varga)
     head = r.head('Scripts and svaras · Taittirīya', '', 'How the svaras are written in each script on the Taittirīya site.')
     head = head.replace('</head>', fonts + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=%s&display=swap"></head>' % fams)
     return head + '<body class="s-dv">' + r.mast() + '<main id="main">' + body + '</main>' + r.foot()
@@ -253,6 +265,7 @@ def main():
                 crumbs = r.crumbs(('Taittirīya', ''), (label, secpath), (p.en.split(':')[0], None))
                 write(a.out, '%s/%s/index.html' % (code, p.path), r.text_page(p, crumbs, source_file(p))); n += 1
     write(a.out, 'lipi/index.html', lipi_page(a.base)); n += 1
+    write(a.out, 'about/lipis/index.html', lipis_page(a.base)); n += 1
     root = home(R(a.base, 'dv', has_tamil), S).replace(
         '<script>window.TT=', '<script>try{var c=localStorage.getItem("tt-script")||{devanagari:"dv",telugu:"te",kannada:"kn",'
         'malayalam:"ml",grantha:"gr",tamil:"tg"}[localStorage.getItem("stotra-script")];if(c&&c!=="dv")location.replace(%s+c+"/")}catch(e){}'

@@ -16,7 +16,6 @@ SECTIONS = [('samhita', 'Saṃhitā', 'संहिता'), ('brahmanam', 'Brā
             ('aranyakam', 'Āraṇyaka', 'आरण्यकम्'), ('kathakam', 'Kāṭhaka', 'काठकम्'),
             ('suktani', 'Sūktas & mantras', 'सूक्तानि')]
 MAIN = 'https://stotrasamhita.github.io/'
-LIPIS = MAIN + 'about/lipis/'
 REPO = 'https://github.com/stotrasamhita/vedamantra-book'
 
 e = html.escape
@@ -28,6 +27,7 @@ class R:
     def __init__(self, base, code, has_tamil=lambda path: False):
         self.base, self.c = base, code
         self.has_tamil = has_tamil
+        self.lipis = base + 'about/lipis/'
 
     def t(self, dev):
         return e(to(self.c, dev))
@@ -99,7 +99,7 @@ class R:
                 'For study and recitation; not for commercial printing.</p>'
                 '</div></footer><script src="%sstatic/js/reader.js" defer></script></body></html>'
                 % (REPO, (' · <a href="%s/blob/master/%s">this file</a>' % (REPO, src)) if src else '',
-                   LIPIS, MAIN, self.url(), self.base))
+                   self.lipis, MAIN, self.url(), self.base))
 
     def page(self, title, path, body, on='', src='', desc='', cls=''):
         return (self.head(title, path, desc) + '<body class="s-%s %s">' % (self.c, cls) + self.mast(on)
@@ -110,7 +110,7 @@ class R:
             return ('<div class="banner"><div class="wrap">In Tamil script the aspirated and voiced sounds are shown by small digits '
                     '(க² க³ க⁴), and they are easy to read past. This text is also in <a href="%s">Tamil-Grantha</a>, '
                     'which has a letter for every sound. <a href="%s">Why it matters</a>.</div></div>'
-                    % (self.url('', 'tg'), LIPIS))
+                    % (self.url('', 'tg'), self.lipis))
         return ''
 
     def tools(self, numbers=True):
