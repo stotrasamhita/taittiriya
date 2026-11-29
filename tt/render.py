@@ -17,6 +17,16 @@ SECTIONS = [('samhita', 'Saṃhitā', 'संहिता'), ('brahmanam', 'Brā
             ('suktani', 'Sūktas & mantras', 'सूक्तानि')]
 MAIN = 'https://stotrasamhita.github.io/'
 REPO = 'https://github.com/stotrasamhita/vedamantra-book'
+GR_PDF = 'https://github.com/stotrasamhita/vedamantra-book-grantha/releases/download/pdfs/'
+
+
+def grantha_pdfs(page):
+    """The Grantha PDFs of a page (vedamantra-book-grantha's 'pdfs' release):
+    [(label, url)]. The Samhita has a Kindle edition only."""
+    name = page.pdf.rsplit('/', 1)[-1][:-4]
+    if page.section == 'samhita':
+        return [('Kindle', GR_PDF + name + '-kindle.pdf')]
+    return [('A5', GR_PDF + name + '.pdf'), ('Kindle', GR_PDF + name + '-kindle.pdf')]
 
 e = html.escape
 LATIN = re.compile(r'[A-Za-z][A-Za-z0-9 ,.;:\'’/&-]*[A-Za-z.)]?')
@@ -223,9 +233,10 @@ class R:
         body = ('<div class="wrap layout"><aside class="rail">%s</aside><article class="col">'
                 '<div class="crumbs">%s</div><h1 class="s-text">%s</h1><p class="sub">%s%s</p>%s%s'
                 '<div class="txt s-text">%s</div>%s'
-                '<p class="pdf"><a href="%s">PDF of this part</a> (Devanagari)</p></article></div>') % (
+                '<p class="pdf">PDF of this part: %s<a href="%s">Devanagari</a></p></article></div>') % (
             toc, crumbs, self.t(page.title), e(page.en), (' · <span class="s-text">%s</span>' % self.t(page.sub)) if page.sub else '',
-            cite, self.tools(), blocks, nav, page.pdf)
+            cite, self.tools(), blocks, nav,
+            ''.join('<a href="%s">Grantha (%s)</a> · ' % (u, l) for l, u in grantha_pdfs(page)) if self.c == 'gr' else '', page.pdf)
         return self.page('%s · %s' % (to(self.c, page.title), page.en), page.path, body,
                          on=page.section if page.section != 'suktani' else 'suktani', src=src,
                          desc='%s, with svaras, in %s.' % (page.en, SCRIPTS[self.c][2]))

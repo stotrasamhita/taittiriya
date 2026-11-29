@@ -207,3 +207,4 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 /* wide scripts: keep the section names on one line in the home cards */
 :is(.s-gr, .s-tg, .s-ml, .s-ta) .card .cd { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-gr .txt .w { white-space: nowrap; }
+.books { font-size: 13px; color: var(--muted); margin: 0; }

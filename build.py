@@ -6,7 +6,7 @@
 import argparse, asyncio, json, os, re, shutil, sys, time
 from tt.corpus import load, GROUPS, ARANYAKA, VALLI, KATHAKA
 from tt.lipi import to, plain, SCRIPTS, ORDER
-from tt.render import R, SECTIONS, e, to_deva
+from tt.render import R, SECTIONS, e, to_deva, GR_PDF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TA_PATHS = {'', 'suktani', 'search'}
@@ -57,11 +57,17 @@ def home(r, S):
             '<h1 class="s-text">%s</h1><p class="first s-text">%s</p>%s</div></div>'
             '<div class="wrap home"><div class="cards">%s</div>'
             '<div class="homebar">%s</div>'
-            '<div class="offline" data-sec="*"></div>'
+            '<div class="offline" data-sec="*"></div>%s'
             '<div class="scripts"><h2>Scripts</h2><p>Every page exists in each script; the choice is kept. '
             'Plain Tamil is offered only for three texts, to encourage the lossless Tamil-Grantha. '
             '<a href="%slipi/">How the svaras are written in each script</a>.</p><div class="chips">%s</div></div></div>'
             ) % (r.t('तैत्तिरीयम्'), r.t(sample), lead, ''.join(cards),
+                 ('<p class="books">Grantha books (PDF): ' + ' · '.join(
+                     '%s <a href="%s%s.pdf">%s</a>' % (n, GR_PDF, f, lab) for n, f, lab in (
+                         ('Saṃhitā', 'SamhitaBook-kindle', 'Kindle'), ('Brāhmaṇa', 'BrahmanamBook-print', 'A5'),
+                         ('', 'BrahmanamBook-kindle', 'Kindle'), ('Āraṇyaka', 'AraNyakabook-print', 'A5'),
+                         ('', 'AraNyakabook-kindle', 'Kindle'), ('Mantras', 'vedamantrabook', 'A5'),
+                         ('', 'vedamantrabook-kindle', 'Kindle'))) + '</p>') if c == 'gr' else '',
                  r.tools().replace('class="bar"', 'class="bar mini"') if c != 'ta' else '',
                  r.base, ''.join('<a class="chip s-%s" href="%s">%s</a>' % (k, r.url('', k), e(SCRIPTS[k][1])) for k in ORDER))
     return r.page('Taittirīya · %s' % SCRIPTS[c][2], '', body, cls='is-home')
