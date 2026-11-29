@@ -173,7 +173,7 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
    dirgha svarita: a stroke above (::before, at the start of the cluster). */
 .s-gr .ak { white-space: nowrap; }
 .s-gr .sv { font-size: 0; }
-.s-gr .cj { position: relative; --gx: .065em; --by: 1.32em; --pb: .16em; --ct: .18em; }
+.s-gr .cj { position: relative; --gx: .05em; --by: 1.32em; --pb: .16em; --ct: .18em; }
 /* --by (bar top), --pb (room below), --ct (cup top) are measured per conjunct by reader.js */
 .s-gr .cj.sv-a { padding-bottom: var(--pb);
   background: linear-gradient(currentColor, currentColor) no-repeat 50% var(--by) / 75% var(--gx); }
