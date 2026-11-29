@@ -58,6 +58,30 @@
     }).catch(function () {});
   }
 
+  // Grantha svaras: place the drawn cup / stroke just above each conjunct's ink
+  // and the anudatta bar just below its deepest letter (render.py, site.css)
+  function placeGrantha() {
+    var els = document.querySelectorAll('.s-gr .txt .cj');
+    if (!els.length) return;
+    var cv = document.createElement('canvas').getContext('2d'), memo = {};
+    var fam = getComputedStyle(els[0]).fontFamily;
+    cv.font = '100px ' + fam;
+    var M = cv.measureText('x'), A = M.fontBoundingBoxAscent / 100, D = M.fontBoundingBoxDescent / 100;
+    if (!A) return;
+    els.forEach(function (el) {
+      var t = el.textContent, m = memo[t] || (memo[t] = cv.measureText(t));
+      var ink = m.actualBoundingBoxAscent / 100, deep = m.actualBoundingBoxDescent / 100;
+      if (el.classList.contains('sv-a')) {
+        var y = A + Math.max(deep, 0) + .09;            // bar top, from the content-box top
+        el.style.setProperty('--by', y.toFixed(3) + 'em');
+        el.style.setProperty('--pb', Math.max(0, y + .06 - A - D).toFixed(3) + 'em');
+      }
+      if (el.classList.contains('sv-s') || el.classList.contains('sv-d'))
+        el.style.setProperty('--ct', (A - ink - .5).toFixed(3) + 'em');
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGrantha); else placeGrantha();
+
   // reading options
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
   var MARKS = /[॒॑᳚᳴]/g, saved = null;

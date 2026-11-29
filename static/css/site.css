@@ -166,23 +166,19 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .pagefind-ui__result-excerpt { font-size: 18px !important; line-height: 2 !important; }
 .txt .en { font-family: var(--f-ui); font-size: .72em; color: var(--muted); }
 
-/* Grantha: svaras centred over the whole conjunct (render.py, t_text). The real
-   marks stay in the text at size 0; the visible ones are drawn here. */
+/* Grantha svaras as in Grantha books (render.py, t_text): drawn, not set from the
+   font. The real marks stay in the text at size 0 (copy and search keep them).
+   Anudatta: a bar under 75% of the conjunct, below its deepest letter (a
+   background, so nothing is inserted into the cluster). Svarita: a cup above;
+   dirgha svarita: a stroke above (::before, at the start of the cluster). */
 .s-gr .ak { white-space: nowrap; }
-.s-gr .cj { position: relative; }
 .s-gr .sv { font-size: 0; }
-.s-gr .cj[data-m]::before { content: attr(data-m); position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-  line-height: normal; pointer-events: none; }
+.s-gr .cj { position: relative; --gx: .065em; --by: 1.32em; --pb: .16em; --ct: .18em; }
+/* --by (bar top), --pb (room below), --ct (cup top) are measured per conjunct by reader.js */
+.s-gr .cj.sv-a { padding-bottom: var(--pb);
+  background: linear-gradient(currentColor, currentColor) no-repeat 50% var(--by) / 75% var(--gx); }
+.s-gr .cj.sv-s::before, .s-gr .cj.sv-d::before { content: ""; position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.s-gr .cj.sv-s::before { top: var(--ct); width: .42em; height: .23em; border: var(--gx) solid currentColor; border-top: 0; border-radius: 0 0 .22em .22em; }
+.s-gr .cj.sv-d::before { top: calc(var(--ct) - .1em); width: var(--gx); height: .3em; background: currentColor; }
 .nosv .s-gr .cj::before { display: none; }
-.prose { font-size: 16px; line-height: 1.7; }
-.prose h1 { margin-bottom: 14px; }
-.prose h2 { font-size: 20px; color: var(--head); margin: 28px 0 8px; }
-.prose p, .prose li { max-width: 68ch; }
-.install { font: 600 13px var(--f-ui); background: var(--on-brand); color: var(--brand); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; margin-left: auto; }
-.install:not([hidden]) + .pick { margin-left: 0; }
-.offline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 18px; font-size: 13px; color: var(--muted); }
-.offline:empty { display: none; }
-.offline button { font: 500 13px var(--f-ui); border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.offline button:hover { border-color: var(--accent); }
-.offline small { color: var(--muted); }
-.offline .st { color: var(--accent); font-weight: 600; }
+.nosv .s-gr .cj.sv-a { background: none; }

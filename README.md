@@ -72,7 +72,7 @@ first, so corrections appear as soon as the reader is online.
 | Tamil-Grantha | as in Devanagari | signs | Agastya Serif (Vinodh Rajan), patched with ꣴ. The text is stored in Malayalam code points and drawn as Tamil + Grantha letters |
 | Tamil (3 texts) | as in Devanagari; the svara goes on the letter, before the superscript digit and before the visarga | signs | Noto Serif Tamil, patched with the svaras and mark anchors (no Google Tamil font has svaras) |
 
-**Centred Grantha svaras.** HarfBuzz attaches a mark to one glyph, so Noto puts the candra on the last glyph of a conjunct. `render.py` wraps each Grantha akṣara that carries svaras: the real marks stay in the text at size 0 (copying and search keep them), and CSS draws them again, on a no-break space, centred over the consonant cluster (`.cj::before`). This is why Noto Serif Grantha is self-hosted: Google splits it by unicode-range and the no-break space would come from another file.
+**Grantha svaras are drawn, as in Grantha books.** HarfBuzz attaches a mark to one glyph, and Noto's marks are small, so `render.py` wraps each Grantha akṣara that carries svaras: the real marks stay in the text at size 0 (copying and search keep them), and CSS draws a cup above for the svarita, a stroke for the dīrgha svarita, and a bar under 75% of the conjunct for the anudātta, all centred on the conjunct. `reader.js` measures each conjunct's ink (canvas `measureText`) and puts the cup just above it and the bar just below its deepest letter, so a bar never cuts a stacked consonant.
 
 Tamil prints anusvāra as plain ம் and ṛ as plain ரு, as Tamil Vedic books do.
 

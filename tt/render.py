@@ -41,10 +41,18 @@ class R:
         if self.c != 'gr':
             return e(out)
         def wrap(m):
+            marks = m.group(3)
+            cls = ['cj']
+            if '\u1cf4' in marks:
+                cls.append('sv-s')      # svarita: cup above
+            if '\u0951' in marks:
+                cls.append('sv-d')      # dirgha svarita: stroke above
+            if '\u0952' in marks:
+                cls.append('sv-a')      # anudatta: bar below
             # the visarga goes inside the akshara, before the hidden marks, so it is
             # shaped with its letter
-            return '<span class="ak"><span class="cj" data-m="\u00a0%s">%s</span>%s%s<span class="sv">%s</span></span>' % (
-                m.group(3), m.group(1), m.group(2), m.group(4), m.group(3))
+            return '<span class="ak"><span class="%s">%s</span>%s%s<span class="sv">%s</span></span>' % (
+                ' '.join(cls), m.group(1), m.group(2), m.group(4), marks)
         parts, last = [], 0
         for m in GR_AKSHARA.finditer(out):
             parts.append(e(out[last:m.start()]))
