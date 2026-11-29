@@ -1,0 +1,196 @@
+"""HTML for every page, one tree per script."""
+import html, json, re
+from .lipi import to, SCRIPTS, ORDER
+from .corpus import GROUPS
+
+GF = 'https://fonts.googleapis.com/css2?family='
+UI_FONT = 'Hanken+Grotesk:wght@400;500;600;700'
+DEVA = 'Noto+Serif+Devanagari:wght@400;600'
+FONTS = {  # Google families per script (the patched ones are self-hosted)
+    'dv': [DEVA], 'te': ['Noto+Serif+Telugu', DEVA], 'kn': ['Noto+Serif+Kannada', DEVA],
+    'ml': ['Noto+Serif+Malayalam', DEVA], 'gr': ['Noto+Serif+Grantha', DEVA],
+    'tg': [DEVA], 'ta': ['Noto+Serif+Tamil', DEVA],
+}
+SELF = {'tg': ('Agastya Serif Vedic', 'AgastyaSerifVedic.woff2'), 'ta': ('Vedic Tamil Serif', 'VedicTamilSerif.woff2')}
+SECTIONS = [('samhita', 'Saṃhitā', 'संहिता'), ('brahmanam', 'Brāhmaṇa', 'ब्राह्मणम्'),
+            ('aranyakam', 'Āraṇyaka', 'आरण्यकम्'), ('kathakam', 'Kāṭhaka', 'काठकम्'),
+            ('suktani', 'Sūktas & mantras', 'सूक्तानि')]
+MAIN = 'https://stotrasamhita.github.io/'
+LIPIS = MAIN + 'about/lipis/'
+REPO = 'https://github.com/stotrasamhita/vedamantra-book'
+
+e = html.escape
+
+
+class R:
+    def __init__(self, base, code, has_tamil=lambda path: False):
+        self.base, self.c = base, code
+        self.has_tamil = has_tamil
+
+    def t(self, dev):
+        return e(to(self.c, dev))
+
+    def url(self, path='', code=None):
+        return '%s%s/%s' % (self.base, code or self.c, (path.strip('/') + '/') if path else '')
+
+    # --- the frame ---
+    def head(self, title, path, desc=''):
+        c = self.c
+        fams = '&family='.join(FONTS[c] + [UI_FONT])
+        selfhost = ''
+        if c in SELF:
+            fam, file = SELF[c]
+            selfhost = ('<link rel="preload" href="%sstatic/fonts/%s" as="font" type="font/woff2" crossorigin>'
+                        '<style>@font-face{font-family:"%s";src:url(%sstatic/fonts/%s) format("woff2");font-display:block}</style>'
+                        % (self.base, file, fam, self.base, file))
+        alts = ''.join('<link rel="alternate" hreflang="%s" href="%s">' % (SCRIPTS[k][3], self.url(path, k))
+                       for k in ORDER if k != 'ta' or self.has_tamil(path))
+        return ('<!doctype html><html lang="%s" data-script="%s"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<title>%s</title><meta name="description" content="%s">'
+                '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                '<link rel="stylesheet" href="%s%s&display=swap">%s%s'
+                '<link rel="stylesheet" href="%sstatic/css/site.css"><link rel="icon" href="%sfavicon.png">'
+                '<script>window.TT={base:%s,code:%s,tamil:%s};try{var s=localStorage.getItem("tt-prefs");if(s)document.documentElement.dataset.prefs=s}catch(e){}</script>'
+                '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
+                             GF, fams, selfhost, alts, self.base, self.base,
+                             json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false'))
+
+    def mast(self, on=''):
+        nav = ''.join('<a href="%s"%s>%s</a>' % (self.url(s), ' class="on"' if s == on else '', en) for s, en, _ in SECTIONS)
+        opts = ''.join('<option value="%s"%s>%s</option>' % (k, ' selected' if k == self.c else '', e(SCRIPTS[k][1]))
+                       for k in ORDER)
+        return ('<a class="skip" href="#main">Skip to the text</a>'
+                '<header class="mast"><div class="wrap">'
+                '<a class="brand" href="%s"><span class="d s-text">%s</span><span class="l">Taittirīya</span></a>'
+                '<nav class="nav" aria-label="Sections">%s<a href="%s">Search</a></nav>'
+                '<label class="pick"><span class="vh">Script</span><select id="script" data-notr>%s</select></label>'
+                '</div></header>' % (self.url(), self.t('तैत्तिरीयम्'), nav, self.url('search'), opts))
+
+    def foot(self, src=''):
+        return ('<footer class="foot"><div class="wrap">'
+                '<p>Text: <a href="%s">vedamantra-book</a>%s, typeset by StotraSamhita. '
+                'Svaras as in the printed Taittirīya books; Grantha and Tamil-Grantha follow their own books\' marks. '
+                '<a href="%s">Why read Sanskrit in an Indian script</a>.</p>'
+                '<p><a href="%s">StotraSamhita</a> · <a href="%slipi/">Scripts on this site</a> · '
+                'For study and recitation; not for commercial printing.</p>'
+                '</div></footer><script src="%sstatic/js/reader.js" defer></script></body></html>'
+                % (REPO, (' · <a href="%s/blob/master/%s">this file</a>' % (REPO, src)) if src else '',
+                   LIPIS, MAIN, self.url(), self.base))
+
+    def page(self, title, path, body, on='', src='', desc='', cls=''):
+        return (self.head(title, path, desc) + '<body class="s-%s %s">' % (self.c, cls) + self.mast(on)
+                + self.tamil_note() + '<main id="main">' + body + '</main>' + self.foot(src))
+
+    def tamil_note(self):
+        if self.c == 'ta':
+            return ('<div class="banner"><div class="wrap">In Tamil script the aspirated and voiced sounds are shown by small digits '
+                    '(க² க³ க⁴), and they are easy to read past. This text is also in <a href="%s">Tamil-Grantha</a>, '
+                    'which has a letter for every sound. <a href="%s">Why it matters</a>.</div></div>'
+                    % (self.url('', 'tg'), LIPIS))
+        return ''
+
+    def tools(self, numbers=True):
+        return ('<div class="bar" role="group" aria-label="Reading options">'
+                '<label class="tog"><input type="checkbox" id="o-svara" checked> Svaras</label>'
+                + ('<label class="tog"><input type="checkbox" id="o-num" checked> Numbers</label>' if numbers else '') +
+                '<label class="tog"><input type="checkbox" id="o-lines" checked> Line by line</label>'
+                '<label class="tog">Size <input type="range" id="o-size" min="16" max="34" value="21" aria-label="Text size"></label>'
+                '<form class="goto" role="search"><label class="vh" for="goto">Go to a reference</label>'
+                '<input id="goto" placeholder="TS 1.2.3, TB 2.1.4, TA 10.1" autocomplete="off"><button>Go</button></form>'
+                '</div>')
+
+    # --- text ---
+    def runs(self, line):
+        out = []
+        for tag, txt in line:
+            t = self.t(txt)
+            for tg in [x for x in tag.split('/') if x]:
+                t = '<%s>%s</%s>' % (tg, t, tg)
+            out.append(t)
+        return '<span class="l">%s</span>' % ''.join(out)
+
+    def item(self, it):
+        k = it['k']
+        if k == 'p':
+            lines = ' '.join(self.runs(l) for l in it['lines'])
+            ref = it.get('ref')
+            num, cls = '', 'pan nn'
+            if it.get('num') or ref:
+                cls = 'pan'
+                num = '<div class="n">%s%s</div>' % (it['num'] or '', '<small>%s</small>' % ref if ref else '')
+            rid = ' id="r%s"' % ref.replace('.', '-') if ref else ''
+            return '<div class="%s"%s>%s<p>%s</p></div>' % (cls, rid, num, lines)
+        if k == 'verse':
+            return '<p class="verse">%s</p>' % ' '.join(self.runs(l) for l in it['lines'])
+        if k == 'h':
+            return '<h3>%s</h3>' % self.t(it['t'])
+        if k == 'note':
+            return '<p class="cite">%s</p>' % self.t(it['t'])
+        if k == 'center':
+            return '<p class="center">%s</p>' % self.t(it['t'])
+        if k == 'orn':
+            return '<div class="orn" aria-hidden="true">✿ ✿ ✿</div>'
+        return ''
+
+    def anuvaka(self, a, page):
+        n = a.get('n')
+        items = ''.join(self.item(i) for i in a['items'])
+        if a.get('plain'):
+            return '<section class="anu plain">%s</section>' % items
+        head = end = ''
+        aid = ''
+        if n:
+            aid = ' id="a%d"' % n
+            ref = a.get('ref') or '%s.%d' % ('.'.join(str(p) for p in page.parts), n)
+            head = '<div class="anu-h"><a class="num" href="#a%d">%s</a><span class="lbl">anuvāka %d</span></div>' % (n, e(ref), n)
+            summ = self.t(a['end']) if a.get('end') else ''
+            end = '<div class="end">%s<span class="an">%s</span></div>' % (
+                '<span class="sm">%s</span>' % summ if summ else '', self.t('॥%s॥' % to_deva(n)))
+        return '<section class="anu"%s>%s%s%s</section>' % (aid, head, items, end)
+
+    def first_words(self, a, k=3):
+        for it in a['items']:
+            if it['k'] in ('p', 'verse') and it['lines']:
+                words = ''.join(t for _, t in it['lines'][0]).split()
+                return ' '.join(words[:k])
+        return ''
+
+    def text_page(self, page, crumbs, src):
+        anus = page.anuvakas()
+        numbered = [a for a in anus if a.get('n')]
+        toc = ''
+        if len(numbered) > 1:
+            toc = ('<details class="toc" open><summary>%d anuvākas</summary><ol>%s</ol></details>' % (
+                len(numbered), ''.join('<li><a href="#a%d"><span class="tn">%d</span> <span class="tw">%s</span></a></li>'
+                                      % (a['n'], a['n'], self.t(self.first_words(a))) for a in numbered)))
+        blocks = ''
+        for b in page.blocks:
+            if b['k'] == 'anu':
+                blocks += self.anuvaka(b, page)
+            elif b['k'] == 'h':
+                blocks += '<h2 class="sh">%s</h2>' % self.t(b['t'])
+            elif b['k'] == 'pend':
+                blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(l) for l in b['lines'])
+        nav = '<nav class="pn" aria-label="Previous and next">%s%s</nav>' % (
+            ('<a class="prev" href="%s"><small>Previous</small>%s</a>' % (self.url(page.prev.path), e(page.prev.en))) if page.prev else '<span></span>',
+            ('<a class="next" href="%s"><small>Next</small>%s</a>' % (self.url(page.next.path), e(page.next.en))) if page.next else '')
+        cite = ('<p class="where">From %s</p>' % e(page.cite)) if getattr(page, 'cite', '') and page.cite != 'khila' else (
+            '<p class="where">Khila (supplementary) text</p>' if getattr(page, 'cite', '') == 'khila' else '')
+        body = ('<div class="wrap layout"><aside class="rail">%s</aside><article class="col">'
+                '<div class="crumbs">%s</div><h1 class="s-text">%s</h1><p class="sub">%s%s</p>%s%s'
+                '<div class="txt s-text">%s</div>%s'
+                '<p class="pdf"><a href="%s">PDF of this part</a> (Devanagari)</p></article></div>') % (
+            toc, crumbs, self.t(page.title), e(page.en), (' · <span class="s-text">%s</span>' % self.t(page.sub)) if page.sub else '',
+            cite, self.tools(), blocks, nav, page.pdf)
+        return self.page('%s · %s' % (to(self.c, page.title), page.en), page.path, body,
+                         on=page.section if page.section != 'suktani' else 'suktani', src=src,
+                         desc='%s, with svaras, in %s.' % (page.en, SCRIPTS[self.c][2]))
+
+    def crumbs(self, *items):
+        return ''.join('<a href="%s">%s</a>' % (self.url(p), e(n)) if p is not None else '<span>%s</span>' % e(n)
+                       for n, p in items)
+
+
+def to_deva(n):
+    return ''.join('०१२३४५६७८९'[int(d)] for d in str(n))

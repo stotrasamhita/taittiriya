@@ -1,0 +1,66 @@
+# Taittirīya
+
+The Taittirīya śākhā of the Kṛṣṇa Yajurveda, with svaras, as a website:
+**https://stotrasamhita.github.io/taittiriya/**
+
+| Section | Pages | Anuvākas |
+|---|---|---|
+| Saṃhitā | 7 kāṇḍas, 44 praśnas | 650 |
+| Brāhmaṇa | 3 aṣṭakas, 25 praśnas (TB 1.1–3.9) | 290 |
+| Kāṭhaka | TB 3.10–3.12 | 30 |
+| Āraṇyaka | 10 praśnas, with the Taittirīya and Mahānārāyaṇa Upaniṣads | 230 |
+| Sūktas and mantras | 46 pages: sūktas, praśnas, daily rites, homas | |
+
+Every page is built in six scripts: Devanagari, Telugu, Kannada, Malayalam,
+Grantha and Tamil-Grantha. Plain Tamil is built for Rudram, Camakam and the
+Puruṣa Sūktam only, to encourage the lossless Tamil-Grantha. There is no Latin
+(IAST) version. See [Why read Sanskrit in an Indian script](https://stotrasamhita.github.io/about/lipis/).
+
+The text is **not** kept here. It is read from
+[vedamantra-book](https://github.com/stotrasamhita/vedamantra-book) at build
+time; corrections go there.
+
+## Build
+
+```
+pip install -r requirements.txt
+python3 build.py --src ../vedamantra-book --out public --base /taittiriya/
+python3 -m unittest discover tests
+```
+
+A full build takes under a minute and writes about 820 pages. For a local
+look, build with `--base /` and serve `public/` (`python3 -m http.server -d public`).
+`--no-search` skips the search index.
+
+The GitHub workflow builds and deploys on every push to `main`, daily, and by
+hand. In the repo settings, Pages must use **GitHub Actions** as its source.
+
+## How it works
+
+| File | What it does |
+|---|---|
+| `tt/tex.py` | Scans the vedamantra-book TeX into events: text, line and paragraph breaks, headings, `%1.1.1.1` references, anuvāka ends (`\anuvakamend`), praśna ends, verses, citations. File-local `\newcommand`s are expanded. |
+| `tt/corpus.py` | The catalogue (sections, sūkta list, groups, sources) and the page model: anuvākas, pañcāśats with their numbers, closing summaries. |
+| `tt/lipi.py` | Devanagari to each script, keeping every Vedic mark. The rules per script are below. |
+| `tt/render.py`, `build.py` | The HTML, one tree per script (`/dv/ /te/ /kn/ /ml/ /gr/ /tg/ /ta/`), the section indexes, the scripts page and the search index (Pagefind, built from svara-free text so a search needs no svaras). |
+| `static/` | CSS, the reader script (script picker, svaras on/off, numbers, line by line, text size, go to a reference) and the two patched fonts. |
+| `fonts/build_fonts.py` | Makes the patched fonts. Run by hand; the outputs are committed. |
+
+## Svaras in each script
+
+| Script | Svaras | Vedic anusvāra (ꣳ ꣴ) | Font |
+|---|---|---|---|
+| Devanagari | anudātta ॒ below, svarita ॑ above, dīrgha svarita ᳚ | signs | Noto Serif Devanagari |
+| Telugu, Kannada, Malayalam | as in Devanagari | kept as signs | Noto Serif (Telugu / Kannada / Malayalam); the signs come from the Devanagari font |
+| Grantha | svarita = candra above (U+1CF4), dīrgha svarita = single stroke (U+0951), anudātta below, as in Grantha Yajurveda books | Grantha letters U+1135E/F | Noto Serif Grantha |
+| Tamil-Grantha | as in Devanagari | signs | Agastya Serif (Vinodh Rajan), patched with ꣴ. The text is stored in Malayalam code points and drawn as Tamil + Grantha letters |
+| Tamil (3 texts) | as in Devanagari; the svara goes on the letter, before the superscript digit and before the visarga | signs | Noto Serif Tamil, patched with the svaras and mark anchors (no Google Tamil font has svaras) |
+
+Tamil prints anusvāra as plain ம் and ṛ as plain ரு, as Tamil Vedic books do.
+
+## Fonts
+
+Both patched fonts are under the SIL Open Font License and renamed as it
+requires: **Vedic Tamil Serif** (from Noto Serif Tamil) and **Agastya Serif
+Vedic** (from Agastya Serif, `fonts/src/AgastyaSerif.otf`). The other fonts
+load from Google Fonts.
