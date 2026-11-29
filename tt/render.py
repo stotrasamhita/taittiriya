@@ -74,9 +74,12 @@ class R:
                 '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
                 '<link rel="stylesheet" href="%s%s&display=swap">%s%s'
                 '<link rel="stylesheet" href="%sstatic/css/site.css"><link rel="icon" href="%sfavicon.png">'
+                '<link rel="manifest" href="%smanifest.webmanifest"><meta name="theme-color" content="#4B1D52">'
+                '<link rel="apple-touch-icon" href="%sstatic/icons/apple-touch-icon.png">'
+                '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taittirīya">'
                 '<script>window.TT={base:%s,code:%s,tamil:%s};try{var s=localStorage.getItem("tt-prefs");if(s)document.documentElement.dataset.prefs=s}catch(e){}</script>'
                 '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
-                             GF, fams, selfhost, alts, self.base, self.base,
+                             GF, fams, selfhost, alts, self.base, self.base, self.base, self.base,
                              json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false'))
 
     def mast(self, on=''):
@@ -87,6 +90,7 @@ class R:
                 '<header class="mast"><div class="wrap">'
                 '<a class="brand" href="%s"><span class="d s-text">%s</span><span class="l">Taittirīya</span></a>'
                 '<nav class="nav" aria-label="Sections">%s<a href="%s">Search</a></nav>'
+                '<button class="install" id="install" hidden>Install app</button>'
                 '<label class="pick"><span class="vh">Script</span><select id="script" data-notr>%s</select></label>'
                 '</div></header>' % (self.url(), self.t('तैत्तिरीयम्'), nav, self.url('search'), opts))
 

@@ -46,6 +46,22 @@ hand. In the repo settings, Pages must use **GitHub Actions** as its source.
 | `static/` | CSS, the reader script (script picker, svaras on/off, numbers, line by line, text size, go to a reference) and the two patched fonts. |
 | `fonts/build_fonts.py` | Makes the patched fonts. Run by hand; the outputs are committed. |
 
+## The app
+
+The site installs as an app (a Progressive Web App): "Install app" in the
+masthead on Chrome, Edge and Android; on iPhone and iPad, Share → Add to Home
+Screen. It then opens in its own window with its own icon.
+
+It also works offline. Every page read is kept on the device; each section's
+contents page (and the home page) has **Read offline** buttons that save a
+whole section in the current script (the Saṃhitā is about 3 MB, everything
+about 8 MB per script). Pages not saved show a short offline note.
+
+`build.py` writes `manifest.webmanifest`, `sw.js` (from
+`static/js/sw.template.js`, versioned by the CSS and JS it serves) and a
+`<script>/offline.json` list of pages per section. Pages are fetched network
+first, so corrections appear as soon as the reader is online.
+
 ## Svaras in each script
 
 | Script | Svaras | Vedic anusvāra (ꣳ ꣴ) | Font |

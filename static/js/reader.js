@@ -18,6 +18,46 @@
   });
   if (TT.code) set('tt-script', TT.code);
 
+  // the app: service worker, install button, save for offline
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(TT.base + 'sw.js', { scope: TT.base }).catch(function () {});
+  var inst = document.getElementById('install'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); deferred = ev; if (inst) inst.hidden = false; });
+  if (inst) inst.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { inst.hidden = true; deferred = null; }); });
+  window.addEventListener('appinstalled', function () { if (inst) inst.hidden = true; });
+  var boxes = document.querySelectorAll('.offline');
+  if (boxes.length && 'serviceWorker' in navigator && window.caches) {
+    fetch(TT.base + TT.code + '/offline.json').then(function (r) { return r.json(); }).then(function (data) {
+      boxes.forEach(function (box) {
+        var want = box.dataset.sec, keys = want === '*' ? Object.keys(data.sections) : [want];
+        var mb = function (b) { return (b / 1e6).toFixed(1) + ' MB'; };
+        var items = keys.filter(function (k) { return data.sections[k]; }).map(function (k) { return [k, data.sections[k]]; });
+        if (!items.length) return;
+        if (want === '*') {
+          var all = { name: 'Everything', urls: [], bytes: 0 };
+          items.forEach(function (it) { all.urls = all.urls.concat(it[1].urls); all.bytes += it[1].bytes; });
+          items.push(['all', all]);
+        }
+        box.innerHTML = '<span class="ol">Read offline:</span> ' + items.map(function (it) {
+          return '<button type="button" data-k="' + it[0] + '">' + it[1].name + ' <small>' + it[1].urls.length + ' pages · ' + mb(it[1].bytes) + '</small></button>';
+        }).join(' ') + ' <span class="st" role="status"></span>';
+        var st = box.querySelector('.st'), byKey = {}; items.forEach(function (it) { byKey[it[0]] = it[1]; });
+        box.addEventListener('click', function (ev) {
+          var b = ev.target.closest('button'); if (!b) return;
+          var sec = byKey[b.dataset.k], urls = [data.home].concat(sec.urls);
+          navigator.serviceWorker.ready.then(function (reg) {
+            var ch = new MessageChannel();
+            ch.port1.onmessage = function (m) {
+              var d = m.data; st.textContent = d.done < d.total ? 'Saving ' + d.done + ' / ' + d.total + '…'
+                : 'Saved ' + (d.total - d.failed) + ' pages for offline reading' + (d.failed ? ' (' + d.failed + ' failed; try again)' : '.');
+            };
+            st.textContent = 'Saving…';
+            reg.active.postMessage({ type: 'save', urls: urls }, [ch.port2]);
+          });
+        });
+      });
+    }).catch(function () {});
+  }
+
   // reading options
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
   var MARKS = /[॒॑᳚᳴]/g, saved = null;

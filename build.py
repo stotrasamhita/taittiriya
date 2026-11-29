@@ -57,6 +57,7 @@ def home(r, S):
             '<h1 class="s-text">%s</h1><p class="first s-text">%s</p>%s</div></div>'
             '<div class="wrap home"><div class="cards">%s</div>'
             '<div class="homebar">%s</div>'
+            '<div class="offline" data-sec="*"></div>'
             '<div class="scripts"><h2>Scripts</h2><p>Every page exists in each script; the choice is kept. '
             'Plain Tamil is offered only for three texts, to encourage the lossless Tamil-Grantha. '
             '<a href="%slipi/">How the svaras are written in each script</a>.</p><div class="chips">%s</div></div></div>'
@@ -117,7 +118,7 @@ def section_index(r, S, sec):
         intro = ('<p class="lede">Sūktas and praśnas from the Saṃhitā and Āraṇyaka, with the daily rites and homa mantras, '
                  'as in the mantra book.</p>' if r.c != 'ta' else
                  '<p class="lede">The rest of the sūktas are in <a href="%s">Tamil-Grantha</a>.</p>' % r.url('suktani', 'tg'))
-    body = '<div class="wrap narrow">%s%s%s</div>' % (head, intro, lst)
+    body = '<div class="wrap narrow">%s%s<div class="offline" data-sec="%s"></div>%s</div>' % (head, intro, sec, lst)
     return r.page('%s · Taittirīya' % en, sec, body, on=sec)
 
 
@@ -230,6 +231,48 @@ def search_index(S, out, base):
     shutil.rmtree(tmp)
 
 
+def app(out, base, codes):
+    """Installable app: manifest, service worker, and per script the list of
+    pages a reader can save for offline use (offline.json)."""
+    import hashlib
+    names = {'samhita': 'Saṃhitā', 'brahmanam': 'Brāhmaṇa', 'aranyakam': 'Āraṇyaka', 'kathakam': 'Kāṭhaka', 'suktani': 'Sūktas & mantras'}
+    for code in codes:
+        root = os.path.join(out, code)
+        secs = {}
+        for sec in names:
+            d = os.path.join(root, sec)
+            if not os.path.isdir(d) or (code == 'ta' and sec != 'suktani'):
+                continue
+            urls, size = [], 0
+            for dp, _, fs in os.walk(d):
+                if 'index.html' in fs:
+                    rel = os.path.relpath(dp, out).replace(os.sep, '/')
+                    urls.append(base + rel + '/')
+                    size += os.path.getsize(os.path.join(dp, 'index.html'))
+            secs[sec] = {'name': names[sec], 'urls': sorted(urls), 'bytes': size}
+        write(out, '%s/offline.json' % code, json.dumps({'home': base + code + '/', 'sections': secs}, ensure_ascii=False))
+    write(out, 'manifest.webmanifest', json.dumps({
+        'name': 'Taittirīya', 'short_name': 'Taittirīya',
+        'description': 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.',
+        'start_url': base, 'scope': base, 'display': 'standalone',
+        'background_color': '#FCFAF7', 'theme_color': '#4B1D52', 'lang': 'sa',
+        'icons': [{'src': base + 'static/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
+                  {'src': base + 'static/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
+    }, ensure_ascii=False, indent=1))
+    write(out, 'offline/index.html', R(base, 'dv').page('Offline · Taittirīya', '', '<div class="wrap narrow"><h1>Not saved for offline reading</h1>'
+          '<p class="lede">You are offline, and this page has not been saved on this device. Pages you have opened before still work. '
+          'When you are online again, open a section and use <b>Read offline</b> to keep the whole section.</p>'
+          '<p><a href="%s">Go to the contents</a></p></div>' % base))
+    core = [base + 'offline/', base + 'static/css/site.css', base + 'static/js/reader.js', base + 'manifest.webmanifest',
+            base + 'static/icons/icon-192.png'] + [base + 'static/fonts/' + f for f in sorted(os.listdir(os.path.join(out, 'static', 'fonts')))]
+    h = hashlib.sha1()
+    for f in ('static/css/site.css', 'static/js/reader.js'):
+        h.update(open(os.path.join(out, f), 'rb').read())
+    sw = open(os.path.join(HERE, 'static', 'js', 'sw.template.js'), encoding='utf-8').read()
+    sw = sw.replace('__VERSION__', h.hexdigest()[:10]).replace('__BASE__', base).replace('__CORE__', json.dumps(core))
+    write(out, 'sw.js', sw)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', default=os.path.join(HERE, '..', 'vedamantra-book'))
@@ -276,6 +319,7 @@ def main():
           % (a.base, a.base)))
     if not a.no_search:
         search_index(S, a.out, a.base)
+    app(a.out, a.base, a.scripts.split(','))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.out) for f in fs)
     print('%d pages, %.1f MB, %.0f s' % (n, size / 1e6, time.time() - t0))
 
