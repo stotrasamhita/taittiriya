@@ -82,6 +82,19 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGrantha); else placeGrantha();
 
+  // a shareable link for each anuvaka
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.share'); if (!b) return;
+    var url = location.href.split('#')[0] + '#' + b.dataset.h;
+    try { history.replaceState(null, '', '#' + b.dataset.h); } catch (e) {}
+    var done = function () { b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 1600); };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ title: document.title, url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(done, function () { location.hash = b.dataset.h; });
+    } else { location.hash = b.dataset.h; }
+  });
+
   // reading options
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
   var MARKS = /[॒॑᳚᳴]/g, saved = null;

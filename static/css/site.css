@@ -208,3 +208,11 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 :is(.s-gr, .s-tg, .s-ml, .s-ta) .card .cd { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-gr .txt .w { white-space: nowrap; }
 .books { font-size: 13px; color: var(--muted); margin: 0; }
+/* share link beside each anuvaka number */
+.share { border: 0; background: none; color: var(--muted); opacity: .45; padding: 2px 4px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: 500 11px var(--f-ui); }
+.anu-h:hover .share, .share:focus-visible { opacity: 1; }
+.share:hover { color: var(--accent); }
+.share .ok { display: none; color: var(--accent); }
+.share.done { opacity: 1; } .share.done .ok { display: inline; }
+.anu:target .anu-h .num { background: var(--soft); border-radius: 6px; padding: 0 6px; margin-left: -6px; }
+@media (pointer: coarse) { .share { opacity: .7; } }

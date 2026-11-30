@@ -196,7 +196,11 @@ class R:
         if n:
             aid = ' id="a%d"' % n
             ref = a.get('ref') or '%s.%d' % ('.'.join(str(p) for p in page.parts), n)
-            head = '<div class="anu-h"><a class="num" href="#a%d">%s</a><span class="lbl">anuvāka %d</span></div>' % (n, e(ref), n)
+            head = ('<div class="anu-h"><a class="num" href="#a%d">%s</a><span class="lbl">anuvāka %d</span>'
+                    '<button type="button" class="share" data-h="a%d" aria-label="Copy a link to anuvāka %s" title="Copy link">'
+                    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+                    '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
+                    '<span class="ok">Copied</span></button></div>') % (n, e(ref), n, n, e(ref))
             summ = self.t(a['end']) if a.get('end') else ''
             end = '<div class="end">%s<span class="an">%s</span></div>' % (
                 '<span class="sm">%s</span>' % summ if summ else '', self.t('॥%s॥' % to_deva(n)))

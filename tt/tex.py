@@ -316,6 +316,7 @@ class Scanner:
             self.text('[' if name == 'lbrack' else ']')
             return
         if name in DROP0:
+            self.optional()   # \nopagebreak[4], \pagebreak[0]
             return
         if name in DROP1:
             self.star()
