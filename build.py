@@ -29,11 +29,11 @@ def source_file(page):
 
 
 GROUPS_SK = {'sukta': 'सूक्तानि प्रश्नाश्च', 'nitya': 'नित्यकर्माणि', 'homa': 'होमाः इतराणि च'}
-BOOKS = {'samhita': [('SamhitaBook-print', 'मुद्रणाय'), ('SamhitaBook-kindle', 'किण्डल्')],
-         'brahmanam': [('BrahmanamBook-print', 'मुद्रणाय'), ('BrahmanamBook-kindle', 'किण्डल्')],
-         'aranyakam': [('AraNyakabook-print', 'मुद्रणाय'), ('AraNyakabook-kindle', 'किण्डल्')],
-         'kathakam': [('AraNyakabook-print', 'मुद्रणाय'), ('AraNyakabook-kindle', 'किण्डल्')],
-         'suktani': [('vedamantrabook', 'मुद्रणाय'), ('vedamantrabook-kindle', 'किण्डल्')]}
+BOOKS = {'samhita': [('SamhitaBook-print', 'A5'), ('SamhitaBook-kindle', 'Kindle')],
+         'brahmanam': [('BrahmanamBook-print', 'A5'), ('BrahmanamBook-kindle', 'Kindle')],
+         'aranyakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
+         'kathakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
+         'suktani': [('vedamantrabook', 'A5'), ('vedamantrabook-kindle', 'Kindle')]}
 
 
 def anu_count(pages):
@@ -44,9 +44,9 @@ def books_line(r, secs):
     """Grantha PDF books, all in the page's script."""
     parts = []
     for sec in secs:
-        links = ' '.join('<a href="%s%s.pdf">%s</a>' % (GR_PDF, f, r.t(lab)) for f, lab in BOOKS[sec])
+        links = ' '.join('<a href="%s%s.pdf">%s</a>' % (GR_PDF, f, lab) for f, lab in BOOKS[sec])
         parts.append('%s (%s)' % (r.t(SEC_SK[sec] if sec != 'suktani' else 'मन्त्राः'), links))
-    return '<p class="books s-text">%s: %s</p>' % (r.t('पीडीएफ्'), ' · '.join(parts))
+    return '<p class="books s-text">PDF: %s</p>' % ' · '.join(parts)
 
 
 def home(r, S):

@@ -50,8 +50,8 @@ def grantha_pdfs(page):
     [(label, url)]. The Samhita has a Kindle edition only."""
     name = page.pdf.rsplit('/', 1)[-1][:-4]
     if page.section == 'samhita':
-        return [('किण्डल्', GR_PDF + name + '-kindle.pdf')]
-    return [('मुद्रणाय', GR_PDF + name + '.pdf'), ('किण्डल्', GR_PDF + name + '-kindle.pdf')]
+        return [('Kindle', GR_PDF + name + '-kindle.pdf')]
+    return [('A5', GR_PDF + name + '.pdf'), ('Kindle', GR_PDF + name + '-kindle.pdf')]
 
 e = html.escape
 LATIN = re.compile(r'[A-Za-z][A-Za-z0-9 ,.;:\'’/&-]*[A-Za-z.)]?')
@@ -269,7 +269,8 @@ class R:
                 '<p class="pdf s-text">%s</p></article></div>') % (
             toc, crumbs, self.t(page.title), ('<p class="sub s-text">%s</p>' % self.t(page.sub)) if page.sub else '',
             cite, self.tools(sec=page.section), blocks, nav,
-            self.t('पीडीएफ्') + ': ' + ' · '.join('<a href="%s">%s</a>' % (u, self.t(l)) for l, u in pdfs))
+            # the one English line besides the navigation bar (the editor's choice); देवनागरी stays in Devanagari
+            'PDF: ' + ' · '.join('<a href="%s"%s>%s</a>' % (u, ' class="dv-name"' if l == 'देवनागरी' else '', e(l)) for l, u in pdfs))
         return self.page('%s · %s' % (to(self.c, page.title), page.en), page.path, body,
                          on=page.section if page.section != 'suktani' else 'suktani', src=src,
                          desc='%s, with svaras, in %s.' % (page.en, SCRIPTS[self.c][2]))

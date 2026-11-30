@@ -216,3 +216,5 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .share.done { opacity: 1; } .share.done .ok { display: inline; }
 .anu:target .anu-h .num { background: var(--soft); border-radius: 6px; padding: 0 6px; margin-left: -6px; }
 @media (pointer: coarse) { .share { opacity: .7; } }
+.pdf a, .books a { font-family: var(--f-ui); }
+.pdf a.dv-name { font-family: "Noto Serif Devanagari", serif; }
