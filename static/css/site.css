@@ -121,9 +121,9 @@ h1 { color: var(--head); font-size: clamp(26px, 4vw, 36px); line-height: 1.35; m
 .cite { font: 12px/1.5 var(--f-ui); color: var(--muted); text-align: center; margin: 2px 0 10px !important; }
 .center { text-align: center; }
 .orn { text-align: center; color: var(--gold); letter-spacing: .4em; font-size: 14px; margin: 10px 0; }
-.end { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 4px 0 0 calc(3em + 12px); padding: 4px 12px; background: var(--soft); border: 1px solid var(--soft-line); border-radius: 8px; font-size: .8em; line-height: 2; }
+.end { display: flow-root; margin: 4px 0 0 calc(3em + 12px); padding: 4px 12px; background: var(--soft); border: 1px solid var(--soft-line); border-radius: 8px; font-size: .8em; line-height: 2; }
 .nonum .end { margin-left: 0; }
-.end .an { margin-left: auto; color: var(--gold); font-weight: 600; }
+.end .an { float: right; margin-left: 1em; color: var(--gold); font-weight: 600; }
 .pend { text-align: center; font-size: .85em; color: var(--muted); margin: 22px 0; padding: 10px; border-block: 1px solid var(--line); }
 .pend p { margin: 0; }
 

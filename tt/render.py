@@ -202,8 +202,9 @@ class R:
                     '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
                     '<span class="ok">Copied</span></button></div>') % (n, e(ref), n, n, e(ref))
             summ = self.t(a['end']) if a.get('end') else ''
-            end = '<div class="end">%s<span class="an">%s</span></div>' % (
-                '<span class="sm">%s</span>' % summ if summ else '', self.t('॥%s॥' % to_deva(n)))
+            # the number first, floated right, so a long summary never pushes it onto a line of its own
+            end = '<div class="end"><span class="an">%s</span>%s</div>' % (
+                self.t('॥%s॥' % to_deva(n)), '<span class="sm">%s</span>' % summ if summ else '')
         return '<section class="anu"%s>%s%s%s</section>' % (aid, head, items, end)
 
     def first_words(self, a, k=3):
