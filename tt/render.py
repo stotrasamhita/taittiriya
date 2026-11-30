@@ -219,10 +219,10 @@ class R:
             aid = ' id="a%d"' % n
             ref = a.get('ref') or '%s.%d' % ('.'.join(str(p) for p in page.parts), n)
             head = ('<div class="anu-h"><a class="num" href="#a%d">%s</a><span class="lbl s-text">%s</span>'
-                    '<button type="button" class="share" data-h="a%d" aria-label="Copy a link to anuvāka %s" title="Copy link">'
+                    '<button type="button" class="share" data-h="a%d" aria-label="Copy a link to anuvāka %s" title="%s">'
                     '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
                     '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
-                    '<span class="ok">✓</span></button></div>') % (n, e(ref), self.t('अनुवाकः %s' % to_deva(n)), n, e(ref))
+                    '<span class="ok">✓</span></button></div>') % (n, e(ref), self.t('अनुवाकः %s' % to_deva(n)), n, e(ref), self.t('सम्बन्धः'))
             summ = self.t(a['end']) if a.get('end') else ''
             # the number first, floated right, so a long summary never pushes it onto a line of its own
             end = '<div class="end"><span class="an">%s</span>%s</div>' % (
