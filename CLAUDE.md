@@ -21,6 +21,9 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
 - The "why an Indian script" note is the main site's `/about/lipis/` page (stotrasamhita.github.io
   repo, `hugo/content/lipis.md`); this site links to it and has its own `/lipi/` table of letters.
 
+- **Closed circulation** (the editor, 2026-11-30): no link from the main StotraSamhita site, and every page
+  carries `noindex, nofollow`. Do not add the site to the main site's menus, sitemaps or About page.
+
 ## Working
 
 - Build: `python3 build.py --src ../vedamantra-book --out public --base /taittiriya/` (under a minute).

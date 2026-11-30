@@ -119,6 +119,7 @@ class R:
                        for k in ORDER if k != 'ta' or self.has_tamil(path))
         return ('<!doctype html><html lang="%s" data-script="%s"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<meta name="robots" content="noindex, nofollow">'   # closed circulation (the editor, 2026-11-30)
                 '<title>%s</title><meta name="description" content="%s">'
                 '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
                 '<link rel="stylesheet" href="%s%s&display=swap">%s%s'
