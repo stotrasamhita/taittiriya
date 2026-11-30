@@ -29,16 +29,16 @@
     fetch(TT.base + TT.code + '/offline.json').then(function (r) { return r.json(); }).then(function (data) {
       boxes.forEach(function (box) {
         var want = box.dataset.sec, keys = want === '*' ? Object.keys(data.sections) : [want];
-        var mb = function (b) { return (b / 1e6).toFixed(1) + ' MB'; };
+        var U = TT.ui || {}, mb = function (b) { return (b / 1e6).toFixed(1) + ' MB'; };
         var items = keys.filter(function (k) { return data.sections[k]; }).map(function (k) { return [k, data.sections[k]]; });
         if (!items.length) return;
         if (want === '*') {
-          var all = { name: 'Everything', urls: [], bytes: 0 };
+          var all = { name: U.all || '∗', urls: [], bytes: 0 };
           items.forEach(function (it) { all.urls = all.urls.concat(it[1].urls); all.bytes += it[1].bytes; });
           items.push(['all', all]);
         }
-        box.innerHTML = '<span class="ol">Read offline:</span> ' + items.map(function (it) {
-          return '<button type="button" data-k="' + it[0] + '">' + it[1].name + ' <small>' + it[1].urls.length + ' pages · ' + mb(it[1].bytes) + '</small></button>';
+        box.innerHTML = '<span class="ol s-text">' + (U.offline || '') + ':</span> ' + items.map(function (it) {
+          return '<button type="button" class="s-text" data-k="' + it[0] + '">' + it[1].name + ' <small>' + it[1].urls.length + ' ' + (U.pages || '') + ' · ' + mb(it[1].bytes) + '</small></button>';
         }).join(' ') + ' <span class="st" role="status"></span>';
         var st = box.querySelector('.st'), byKey = {}; items.forEach(function (it) { byKey[it[0]] = it[1]; });
         box.addEventListener('click', function (ev) {
@@ -47,10 +47,10 @@
           navigator.serviceWorker.ready.then(function (reg) {
             var ch = new MessageChannel();
             ch.port1.onmessage = function (m) {
-              var d = m.data; st.textContent = d.done < d.total ? 'Saving ' + d.done + ' / ' + d.total + '…'
-                : 'Saved ' + (d.total - d.failed) + ' pages for offline reading' + (d.failed ? ' (' + d.failed + ' failed; try again)' : '.');
+              var d = m.data; st.textContent = d.done < d.total ? (U.saving || '') + ' ' + d.done + ' / ' + d.total + '…'
+                : '✓ ' + (U.saved || '') + ' ' + (d.total - d.failed) + (d.failed ? ' · ' + (U.failed || '') + ' ' + d.failed : '');
             };
-            st.textContent = 'Saving…';
+            st.textContent = (U.saving || '') + '…';
             reg.active.postMessage({ type: 'save', urls: urls }, [ch.port2]);
           });
         });
@@ -127,9 +127,13 @@
   var form = document.querySelector('.goto');
   if (form) form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var q = form.querySelector('input').value.trim().toLowerCase(), m = q.match(/^(ts|tb|ta|k)?\s*([\d.\s]+)$/);
-    if (!m) { form.querySelector('input').setCustomValidity('Try TS 1.2.3, TB 2.1.4 or TA 10.1'); form.reportValidity(); return; }
-    var n = m[2].split(/[.\s]+/).filter(Boolean).map(Number), kind = m[1] || (n.length === 2 ? 'ta' : 'ts'), url;
+    // digits in any of the site's scripts (Devanagari, Tamil/Grantha, Telugu, Kannada, Malayalam)
+    var q = form.querySelector('input').value.trim().toLowerCase()
+      .replace(/[\u0966-\u096F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/g, function (c) { return String((c.charCodeAt(0) - 6) & 15); });
+    var m = q.match(/^(ts|tb|ta|k)?\s*([\d.\s]+)$/);
+    if (!m) { form.querySelector('input').setCustomValidity('?'); form.reportValidity(); return; }
+    var here = { samhita: 'ts', brahmanam: 'tb', aranyakam: 'ta', kathakam: 'k' }[(document.getElementById('main') || {}).dataset ? document.getElementById('main').dataset.sec : ''];
+    var n = m[2].split(/[.\s]+/).filter(Boolean).map(Number), kind = m[1] || here || (n.length === 2 ? 'ta' : 'ts'), url;
     var sec = { ts: 'samhita', tb: 'brahmanam', ta: 'aranyakam', k: 'kathakam' }[kind];
     if (kind === 'tb' && n[0] === 3 && n[1] >= 10) { sec = 'kathakam'; n = [n[1] - 9].concat(n.slice(2)); }
     var code = TT.code === 'ta' ? 'tg' : TT.code;

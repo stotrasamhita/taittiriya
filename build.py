@@ -6,7 +6,7 @@
 import argparse, asyncio, json, os, re, shutil, sys, time
 from tt.corpus import load, GROUPS, ARANYAKA, VALLI, KATHAKA
 from tt.lipi import to, plain, SCRIPTS, ORDER
-from tt.render import R, SECTIONS, e, to_deva, GR_PDF
+from tt.render import R, SECTIONS, e, to_deva, GR_PDF, SEC_SK, cite_sk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TA_PATHS = {'', 'suktani', 'search'}
@@ -28,48 +28,62 @@ def source_file(page):
     return ('aranyakas/' if page.section == 'aranyakam' else 'mantras/') + name
 
 
+GROUPS_SK = {'sukta': 'सूक्तानि प्रश्नाश्च', 'nitya': 'नित्यकर्माणि', 'homa': 'होमाः इतराणि च'}
+BOOKS = {'samhita': [('SamhitaBook-print', 'मुद्रणाय'), ('SamhitaBook-kindle', 'किण्डल्')],
+         'brahmanam': [('BrahmanamBook-print', 'मुद्रणाय'), ('BrahmanamBook-kindle', 'किण्डल्')],
+         'aranyakam': [('AraNyakabook-print', 'मुद्रणाय'), ('AraNyakabook-kindle', 'किण्डल्')],
+         'kathakam': [('AraNyakabook-print', 'मुद्रणाय'), ('AraNyakabook-kindle', 'किण्डल्')],
+         'suktani': [('vedamantrabook', 'मुद्रणाय'), ('vedamantrabook-kindle', 'किण्डल्')]}
+
+
+def anu_count(pages):
+    return sum(1 for p in pages for a in p.anuvakas() if a['n'])
+
+
+def books_line(r, secs):
+    """Grantha PDF books, all in the page's script."""
+    parts = []
+    for sec in secs:
+        links = ' '.join('<a href="%s%s.pdf">%s</a>' % (GR_PDF, f, r.t(lab)) for f, lab in BOOKS[sec])
+        parts.append('%s (%s)' % (r.t(SEC_SK[sec] if sec != 'suktani' else 'मन्त्राः'), links))
+    return '<p class="books s-text">%s: %s</p>' % (r.t('पीडीएफ्'), ' · '.join(parts))
+
+
 def home(r, S):
     c = r.c
-    cards = []
+    d = to_deva
     counts = {
-        'samhita': ('7 kāṇḍas · 44 praśnas · %d anuvākas' % sum(1 for p in S['samhita'] for a in p.anuvakas() if a['n'])),
-        'brahmanam': ('3 aṣṭakas · 25 praśnas · %d anuvākas' % sum(1 for p in S['brahmanam'] for a in p.anuvakas() if a['n'])),
-        'aranyakam': ('10 praśnas, with the Taittirīya and Mahānārāyaṇa Upaniṣads'),
-        'kathakam': ('TB 3.10–3.12 · 3 praśnas · 30 anuvākas'),
-        'suktani': ('%d sūktas, praśnas and rites' % len(S['mantra'])),
+        'samhita': 'काण्डाः ७ · प्रश्नाः ४४ · अनुवाकाः %s' % d(anu_count(S['samhita'])),
+        'brahmanam': 'अष्टकानि ३ · प्रश्नाः २५ · अनुवाकाः %s' % d(anu_count(S['brahmanam'])),
+        'aranyakam': 'प्रश्नाः १० · अनुवाकाः %s' % d(anu_count(S['aranyakam'])),
+        'kathakam': 'प्रश्नाः ३ · अनुवाकाः %s' % d(anu_count(S['kathakam'])),
+        'suktani': 'सूक्तानि मन्त्राश्च %s' % d(len(S['mantra'])),
     }
+    cards = []
     for s, en, dev in SECTIONS:
         if c == 'ta' and s != 'suktani':
             continue
-        sub = counts[s] if c != 'ta' else 'Rudram, Camakam and Puruṣa Sūktam'
-        cards.append('<a class="card" href="%s"><span class="cd s-text">%s</span><span class="ce">%s</span><span class="cc">%s</span></a>'
-                     % (r.url(s), r.t(dev), en, sub))
+        sub = counts[s] if c != 'ta' else 'रुद्रः चमकः पुरुषसूक्तम्'
+        cards.append('<a class="card" href="%s"><span class="cd s-text">%s</span><span class="cc s-text">%s</span></a>'
+                     % (r.url(s), r.t(dev), r.t(sub)))
     if c == 'ta':
-        lead = ('<p class="lede">Rudram, Camakam and the Puruṣa Sūktam in Tamil script. The whole corpus is in '
-                '<a href="%s">Tamil-Grantha</a>, which keeps every sound of the Sanskrit: Tamil letters, with Grantha letters '
-                'for the sounds Tamil does not write. <a href="%s">Why</a>.</p>' % (r.url('', 'tg'), r.lipis))
+        lead = ('<p class="lede">ருத்ரம், சமகம், புருஷ ஸூக்தம் மட்டும் தமிழ் லிபியில். மற்ற அனைத்தும் '
+                '<a href="%s">தமிழ்+க்ரந்தம்</a> லிபியில். <a href="%s">ஏன்?</a></p>' % (r.url('', 'tg'), r.lipis))
     else:
-        lead = ('<p class="lede">The Taittirīya śākhā of the Kṛṣṇa Yajurveda: Saṃhitā, Brāhmaṇa, Āraṇyaka and Kāṭhaka, '
-                'with the sūktas and daily mantras, svaras marked throughout. Read it in Devanagari, Telugu, Kannada, '
-                'Malayalam, Grantha or Tamil-Grantha.</p>')
+        lead = '<p class="lede s-text">%s</p>' % r.t('संहिता ब्राह्मणम् आरण्यकं काठकं सूक्तानि च · स्वरसहितम्')
     sample = 'इ॒षे त्वो॒र्जे त्वा॑ वा॒यवः॑ स्थ'
-    body = ('<div class="hero"><div class="wrap"><p class="kick">Kṛṣṇa Yajurveda · Taittirīya śākhā</p>'
+    body = ('<div class="hero"><div class="wrap"><p class="kick s-text">%s</p>'
             '<h1 class="s-text">%s</h1><p class="first s-text">%s</p>%s</div></div>'
             '<div class="wrap home"><div class="cards">%s</div>'
             '<div class="homebar">%s</div>'
             '<div class="offline" data-sec="*"></div>%s'
-            '<div class="scripts"><h2>Scripts</h2><p>Every page exists in each script; the choice is kept. '
-            'Plain Tamil is offered only for three texts, to encourage the lossless Tamil-Grantha. '
-            '<a href="%slipi/">How the svaras are written in each script</a>.</p><div class="chips">%s</div></div></div>'
-            ) % (r.t('तैत्तिरीयम्'), r.t(sample), lead, ''.join(cards),
-                 ('<p class="books">Grantha books (PDF): ' + ' · '.join(
-                     '%s <a href="%s%s.pdf">%s</a>' % (n, GR_PDF, f, lab) for n, f, lab in (
-                         ('Saṃhitā', 'SamhitaBook-print', 'A5'), ('', 'SamhitaBook-kindle', 'Kindle'), ('Brāhmaṇa', 'BrahmanamBook-print', 'A5'),
-                         ('', 'BrahmanamBook-kindle', 'Kindle'), ('Āraṇyaka', 'AraNyakabook-print', 'A5'),
-                         ('', 'AraNyakabook-kindle', 'Kindle'), ('Mantras', 'vedamantrabook', 'A5'),
-                         ('', 'vedamantrabook-kindle', 'Kindle'))) + '</p>') if c == 'gr' else '',
+            '<div class="scripts"><h2 class="s-text">%s</h2><div class="chips">%s</div>'
+            '<p class="s-text"><a href="%slipi/">%s</a></p></div></div>'
+            ) % (r.t('कृष्णयजुर्वेदः · तैत्तिरीयशाखा'), r.t('तैत्तिरीयम्'), r.t(sample), lead, ''.join(cards),
                  r.tools().replace('class="bar"', 'class="bar mini"') if c != 'ta' else '',
-                 r.base, ''.join('<a class="chip s-%s" href="%s">%s</a>' % (k, r.url('', k), e(SCRIPTS[k][1])) for k in ORDER))
+                 books_line(r, ['samhita', 'brahmanam', 'aranyakam', 'suktani']) if c == 'gr' else '',
+                 r.t('लिपयः'), ''.join('<a class="chip s-%s" href="%s">%s</a>' % (k, r.url('', k), e(SCRIPTS[k][1])) for k in ORDER),
+                 r.base, r.t('लिपिषु स्वराः'))
     return r.page('Taittirīya · %s' % SCRIPTS[c][2], '', body, cls='is-home')
 
 
@@ -84,70 +98,54 @@ def toc_samhita(r, pages, sec, unit):
                        '<span class="pw s-text">%s</span><span class="pc">%d</span></a></li>'
                        % (r.url(p.path), p.parts[0], p.parts[1], r.t(p.title), r.t(r.first_words(p.anuvakas()[0], 4)) if p.anuvakas() else '',
                           sum(1 for a in p.anuvakas() if a['n'])) for p in ps)
-        out += '<section class="grp"><h2><span class="s-text">%s</span> <span class="gn">%s %d</span></h2><ol class="plist">%s</ol></section>' % (
-            r.t('%s %s' % (names[sec], to_deva(k))), unit, k, rows)
+        out += '<section class="grp"><h2><span class="s-text">%s</span></h2><ol class="plist">%s</ol></section>' % (
+            r.t('%s %s' % (names[sec], to_deva(k))), rows)
     return out
 
 
 def section_index(r, S, sec):
-    en = dict((s, n) for s, n, _ in SECTIONS)[sec]
-    dev = dict((s, d) for s, _, d in SECTIONS)[sec]
-    head = '<div class="crumbs">%s</div><h1 class="s-text">%s</h1><p class="sub">%s</p>' % (
-        r.crumbs(('Taittirīya', ''), (en, None)), r.t(dev), en)
+    dev = SEC_SK[sec]
+    head = '<div class="crumbs s-text">%s</div><h1 class="s-text">%s</h1>' % (r.crumbs(('तैत्तिरीयम्', ''), (dev, None)), r.t(dev))
     if sec in ('samhita', 'brahmanam'):
-        lst = toc_samhita(r, S[sec], sec, 'Kāṇḍa' if sec == 'samhita' else 'Aṣṭaka')
-        intro = ('<p class="lede">Each praśna is one page, its anuvākas numbered, the pañcāśats (sets of fifty words) '
-                 'in the margin. The count at the right is the number of anuvākas.</p>' if sec == 'samhita' else
-                 '<p class="lede">Aṣṭakas 1–3 to praśna 3.9. Praśnas 3.10–3.12 are the <a href="%s">Kāṭhaka</a>. '
-                 'Praśnas 3.7–3.9 hold the Acchidra and Aśvamedha portions.</p>' % r.url('kathakam'))
+        lst = toc_samhita(r, S[sec], sec, '')
     elif sec in ('aranyakam', 'kathakam'):
-        pages = S[sec]
-        rows = ''.join('<li><a href="%s"><span class="pn2">%d</span><span class="pt s-text">%s</span><span class="pw">%s</span>'
+        rows = ''.join('<li><a href="%s"><span class="pn2">%d</span><span class="pt s-text">%s</span><span class="pw"></span>'
                        '<span class="pc">%s</span></a></li>' % (
-                           r.url(p.path), p.parts[0], r.t(p.title), e(p.en.split(': ', 1)[-1]),
-                           sum(1 for a in p.anuvakas() if a['n']) or '') for p in pages)
+                           r.url(p.path), p.parts[0], r.t(p.title), sum(1 for a in p.anuvakas() if a['n']) or '') for p in S[sec])
         lst = '<ol class="plist">%s</ol>' % rows
-        intro = ('<p class="lede">Praśnas 7–9 are the Taittirīya Upaniṣad (Śīkṣā, Brahmānanda and Bhṛgu Vallīs), '
-                 'praśna 10 the Mahānārāyaṇa Upaniṣad. Praśnas 1–2 are recited with the <a href="%s">Kāṭhaka</a>.</p>' % r.url('kathakam')
-                 if sec == 'aranyakam' else
-                 '<p class="lede">The Kāṭhaka is Brāhmaṇa 3.10–3.12, the three cayanas. In recitation it goes with '
-                 '<a href="%s">Āraṇyaka 1 and 2</a>.</p>' % r.url('aranyakam'))
     else:
         lst = ''
-        for g, gname in GROUPS:
+        for g, _ in GROUPS:
             ps = [p for p in S['mantra'] if p.group == g and (r.c != 'ta' or p.tamil)]
             if not ps:
                 continue
-            lst += '<section class="grp"><h2>%s</h2><ul class="mlist">%s</ul></section>' % (gname, ''.join(
-                '<li><a href="%s"><span class="pt s-text">%s</span><span class="pw">%s</span>%s</a></li>' % (
-                    r.url(p.path), r.t(p.title), e(p.en), ('<span class="pc">%s</span>' % e(p.cite)) if p.cite else '') for p in ps))
-        intro = ('<p class="lede">Sūktas and praśnas from the Saṃhitā and Āraṇyaka, with the daily rites and homa mantras, '
-                 'as in the mantra book.</p>' if r.c != 'ta' else
-                 '<p class="lede">The rest of the sūktas are in <a href="%s">Tamil-Grantha</a>.</p>' % r.url('suktani', 'tg'))
-    books = {'samhita': [('SamhitaBook-print', 'A5'), ('SamhitaBook-kindle', 'Kindle')],
-             'brahmanam': [('BrahmanamBook-print', 'A5'), ('BrahmanamBook-kindle', 'Kindle')],
-             'aranyakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
-             'kathakam': [('AraNyakabook-print', 'A5'), ('AraNyakabook-kindle', 'Kindle')],
-             'suktani': [('vedamantrabook', 'A5'), ('vedamantrabook-kindle', 'Kindle')]}
-    whole = ''
-    if r.c == 'gr':
-        whole = '<p class="books">The whole %s in Grantha (PDF): %s</p>' % (
-            {'kathakam': 'Āraṇyaka with the Kāṭhaka', 'suktani': 'mantra book'}.get(sec, en),
-            ' · '.join('<a href="%s%s.pdf">%s</a>' % (GR_PDF, f, lab) for f, lab in books[sec]))
+            lst += '<section class="grp"><h2 class="s-text">%s</h2><ul class="mlist">%s</ul></section>' % (r.t(GROUPS_SK[g]), ''.join(
+                '<li><a href="%s"><span class="pt s-text">%s</span><span class="pw"></span>%s</a></li>' % (
+                    r.url(p.path), r.t(p.title), ('<span class="pc s-text">%s</span>' % r.t(cite_sk(p.cite))) if cite_sk(p.cite) else '')
+                for p in ps))
+    intro = ''
+    if r.c == 'ta':
+        intro = ('<p class="lede">மற்ற ஸூக்தங்கள் <a href="%s">தமிழ்+க்ரந்தம்</a> லிபியில்.</p>' % r.url('suktani', 'tg'))
+    whole = books_line(r, [sec]) if r.c == 'gr' else ''
     body = '<div class="wrap narrow">%s%s%s<div class="offline" data-sec="%s"></div>%s</div>' % (head, intro, whole, sec, lst)
-    return r.page('%s · Taittirīya' % en, sec, body, on=sec)
+    return r.page('%s · Taittirīya' % dict((s_, n) for s_, n, _ in SECTIONS)[sec], sec, body, on=sec)
 
 
 def search_page(r):
-    body = ('<div class="wrap narrow"><h1>Search</h1><p class="lede">Type in %s; svaras are not needed.%s</p>'
+    T = lambda d: json.dumps(to(r.c, d), ensure_ascii=False)
+    tr = ('{placeholder:%s,clear_search:%s,load_more:%s,search_label:%s,zero_results:%s,many_results:%s,one_result:%s,'
+          'searching:%s,alt_search:%s,search_suggestion:%s,filters_label:%s}') % (
+        T('अन्वेषणम्'), T('मार्जय'), T('अधिकानि'), T('अन्वेषणम्'), T('[SEARCH_TERM] न लब्धम्'),
+        T('[COUNT] फलानि'), T('एकं फलम्'), T('अन्विष्यते'), T('[DIFFERENT_TERM] इत्यस्य फलानि'),
+        T('अन्यत् पदं प्रयतस्व'), T('विभागाः'))
+    hint = r.t('स्वराः न आवश्यकाः') if r.c != 'ta' else 'சிறு எண்கள் இல்லாமல் தட்டச்சு செய்யவும்'
+    body = ('<div class="wrap narrow"><h1 class="s-text">%s</h1><p class="lede s-text">%s</p>'
             '<div id="search"></div></div>'
             '<link href="%spagefind/pagefind-ui.css" rel="stylesheet"><script src="%spagefind/pagefind-ui.js"></script>'
             '<script>addEventListener("DOMContentLoaded",function(){new PagefindUI({element:"#search",baseUrl:%s,showSubResults:false,'
-            'showImages:false,translations:{placeholder:"%s"},processResult:function(r){'
+            'showImages:false,translations:%s,processResult:function(r){'
             'r.url=r.url.replace("/_s/","/").replace(/\\/a(\\d+)\\.html$/,"/#a$1").replace(/\\/x\\d+\\.html$/,"/");'
-            'return r}})})</script>') % (
-        SCRIPTS[r.c][2], ' Tamil without the small digits.' if r.c == 'ta' else '',
-        r.base, r.base, json.dumps(r.base), e(to(r.c, 'इ॒षे त्वो॒र्जे त्वा').replace('॒', '').replace('॑', '')))
+            'return r}})})</script>') % (r.t('अन्वेषणम्'), hint, r.base, r.base, json.dumps(r.base), tr)
     return r.page('Search · Taittirīya', 'search', body)
 
 
@@ -251,7 +249,7 @@ def app(out, base, codes):
     """Installable app: manifest, service worker, and per script the list of
     pages a reader can save for offline use (offline.json)."""
     import hashlib
-    names = {'samhita': 'Saṃhitā', 'brahmanam': 'Brāhmaṇa', 'aranyakam': 'Āraṇyaka', 'kathakam': 'Kāṭhaka', 'suktani': 'Sūktas & mantras'}
+    names = SEC_SK
     for code in codes:
         root = os.path.join(out, code)
         secs = {}
@@ -265,7 +263,7 @@ def app(out, base, codes):
                     rel = os.path.relpath(dp, out).replace(os.sep, '/')
                     urls.append(base + rel + '/')
                     size += os.path.getsize(os.path.join(dp, 'index.html'))
-            secs[sec] = {'name': names[sec], 'urls': sorted(urls), 'bytes': size}
+            secs[sec] = {'name': to(code, names[sec]), 'urls': sorted(urls), 'bytes': size}
         write(out, '%s/offline.json' % code, json.dumps({'home': base + code + '/', 'sections': secs}, ensure_ascii=False))
     write(out, 'manifest.webmanifest', json.dumps({
         'name': 'Taittirīya', 'short_name': 'Taittirīya',
@@ -275,10 +273,10 @@ def app(out, base, codes):
         'icons': [{'src': base + 'static/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
                   {'src': base + 'static/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
     }, ensure_ascii=False, indent=1))
-    write(out, 'offline/index.html', R(base, 'dv').page('Offline · Taittirīya', '', '<div class="wrap narrow"><h1>Not saved for offline reading</h1>'
-          '<p class="lede">You are offline, and this page has not been saved on this device. Pages you have opened before still work. '
-          'When you are online again, open a section and use <b>Read offline</b> to keep the whole section.</p>'
-          '<p><a href="%s">Go to the contents</a></p></div>' % base))
+    rr = R(base, 'dv')
+    write(out, 'offline/index.html', rr.page('Offline · Taittirīya', '', '<div class="wrap narrow"><h1 class="s-text">%s</h1>'
+          '<p class="lede s-text">%s</p><p class="s-text"><a href="%s">%s</a></p></div>' % (
+              rr.t('अन्तर्जालं नास्ति'), rr.t('इदं पुटम् अस्मिन् यन्त्रे न रक्षितम्'), base, rr.t('तैत्तिरीयम्'))))
     core = [base + 'offline/', base + 'static/css/site.css', base + 'static/js/reader.js', base + 'manifest.webmanifest',
             base + 'static/icons/icon-192.png'] + [base + 'static/fonts/' + f for f in sorted(os.listdir(os.path.join(out, 'static', 'fonts')))]
     h = hashlib.sha1()
@@ -321,7 +319,7 @@ def main():
                 if code == 'ta' and not getattr(p, 'tamil', False):
                     continue
                 secpath = 'suktani' if sec == 'mantra' else sec
-                crumbs = r.crumbs(('Taittirīya', ''), (label, secpath), (p.en.split(':')[0], None))
+                crumbs = None
                 write(a.out, '%s/%s/index.html' % (code, p.path), r.text_page(p, crumbs, source_file(p))); n += 1
     write(a.out, 'lipi/index.html', lipi_page(a.base)); n += 1
     write(a.out, 'about/lipis/index.html', lipis_page(a.base)); n += 1
@@ -330,9 +328,10 @@ def main():
         'malayalam:"ml",grantha:"gr",tamil:"tg"}[localStorage.getItem("stotra-script")];if(c&&c!=="dv")location.replace(%s+c+"/")}catch(e){}'
         '</script><link rel="canonical" href="%sdv/"><script>window.TT=' % (json.dumps(a.base), a.base), 1)
     write(a.out, 'index.html', root)
-    write(a.out, '404.html', R(a.base, 'dv', has_tamil).page('Not found · Taittirīya', '', '<div class="wrap narrow"><h1>Not found</h1>'
-          '<p class="lede">That page is not here. Start from the <a href="%sdv/">contents</a>, or <a href="%sdv/search/">search</a>.</p></div>'
-          % (a.base, a.base)))
+    r404 = R(a.base, 'dv', has_tamil)
+    write(a.out, '404.html', r404.page('Not found · Taittirīya', '', '<div class="wrap narrow"><h1 class="s-text">%s</h1>'
+          '<p class="lede s-text"><a href="%sdv/">%s</a> · <a href="%sdv/search/">%s</a></p></div>'
+          % (r404.t('पुटं न लब्धम्'), a.base, r404.t('तैत्तिरीयम्'), a.base, r404.t('अन्वेषणम्'))))
     if not a.no_search:
         search_index(S, a.out, a.base)
     app(a.out, a.base, a.scripts.split(','))
