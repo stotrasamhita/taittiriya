@@ -4,6 +4,10 @@
    recites, reveals the answer and marks it (सम्यक् / संशयः / न).
 
    Question types
+   - प्रथमा पङ्क्तिः (first line): the first line of a pañcāśat (the first pāda
+     of a verse, else six words); recite the rest. When other pañcāśats open
+     with the same line, the prompt names the anuvāka and how many share the
+     line, and the reveal shows every continuation (any of them is right).
    - आदिः (continue): the shortest opening of a pañcāśat that is unique in the
      comparison set (at least 3 words); recite the rest.
    - अनन्तरम् (next): the shortest unique ending of a pañcāśat; recite the
@@ -81,7 +85,7 @@
                from: digitsIn(row.querySelector('.f').value), to: digitsIn(row.querySelector('.t').value) };
     });
     var types = Array.prototype.filter.call(form.querySelectorAll('input[name=type]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
-    return { rows: rs, types: types.length ? types : ['cont'], strictOpen: $('#ab-so').checked, strictKnot: $('#ab-sk').checked, count: +$('#ab-count').value };
+    return { rows: rs, types: types.length ? types : ['first'], strictOpen: $('#ab-so').checked, strictKnot: $('#ab-sk').checked, count: +$('#ab-count').value };
   }
   var saved = get(KEY, null);
   (saved && saved.rows && saved.rows.length ? saved.rows : [null]).forEach(addRow);
@@ -189,6 +193,13 @@
         var m = uniqueLen(u, S.cmpOpen, true), v = u.next, open = uniqueLen(v, S.cmpOpen, false);
         return { type: 'next', u: u, v: v, prompt: [u.t.length - m, u.t.length], answer: [0, Math.min(v.t.length, open + 6)] };
       }
+      if (type === 'first') {
+        if (S.used['f' + u.id]) continue;
+        S.used['f' + u.id] = 1;
+        var L = Math.max(1, Math.min(u.l || 6, u.t.length - 1)), head = u.t.slice(0, L).join(' ');
+        var same = S.cmpOpen.filter(function (v) { return v !== u && v.t.length > L && v.t.slice(0, L).join(' ') === head; });
+        return { type: 'first', u: u, prompt: [0, L], answer: [L, u.t.length], same: same };
+      }
       if (S.used['c' + u.id]) continue;
       S.used['c' + u.id] = 1;
       var n = uniqueLen(u, S.cmpOpen, false);
@@ -202,7 +213,7 @@
   function words(u, a, b, hiFrom) {
     var w = u.w.slice(a, b).map(function (x, i) {
       if (prefs.svara === false) x = x.replace(MARKS, '');
-      return hiFrom !== undefined && a + i >= hiFrom ? '<mark>' + x + '</mark>' : x;
+      return hiFrom !== undefined && a + i === hiFrom ? '<mark>' + x + '</mark>' : x;
     });
     return w.join(' ');
   }
@@ -210,7 +221,8 @@
     var anchor = /^\d+\.\d+\.\d+\.\d+$/.test(u.id) && /^(samhita|brahmanam)\//.test(u.p) ? 'r' + u.id.replace(/\./g, '-') : 'a' + u.a;
     return '<a class="ref" href="' + TT.base + TT.code + '/' + u.p + '/#' + anchor + '" target="_blank" rel="noopener">' + num(u.id) + '</a>';
   }
-  var ASK = { cont: 'askCont', next: 'askNext', knot: 'askKnot' };
+  function place(u) { return num(u.id.split('.').slice(0, -1).join('.')); }
+  var ASK = { first: 'askFirst', cont: 'askCont', next: 'askNext', knot: 'askKnot' };
 
   function next() {
     var total = S.cfg.count;
@@ -223,6 +235,7 @@
       + num(S.n) + (total ? ' / ' + num(total) : '') + '</span></div>'
       + '<p class="ab-ask s-text">' + U[ASK[q.type]] + '</p>'
       + '<div class="ab-prompt txt s-text">' + (q.type === 'knot' && q.prompt[0] > 0 ? '… ' : '') + words(q.u, q.prompt[0], q.prompt[1]) + ' …</div>'
+      + (q.same && q.same.length ? '<p class="ab-where s-text">' + U.where + ': ' + place(q.u) + ' · ' + U.also + ' ' + num(q.same.length) + '</p>' : '')
       + '<div class="ab-answer" hidden></div>'
       + '<div class="ab-act"><button type="button" class="ab-reveal s-text">' + U.reveal + '</button></div>';
     card.querySelector('.ab-reveal').addEventListener('click', reveal);
@@ -245,6 +258,14 @@
       }
     } else {
       html = '<div class="txt s-text">' + words(q.u, q.answer[0], q.answer[1]) + '</div><p class="ab-where">' + link(q.u) + '</p>';
+      if (q.same && q.same.length) {
+        var L = q.prompt[1];
+        html += '<p class="ab-also s-text">' + U.alsoOk + ':</p><ul class="ab-others">' + q.same.slice(0, 12).map(function (v) {
+          var end = Math.min(v.t.length, L + 12), diff;
+          for (var i = L; i < end; i++) { if (v.t[i] !== q.u.t[i]) { diff = i; break; } }
+          return '<li>' + link(v) + ' <span class="txt s-text">' + words(v, 0, end, diff) + ' …</span></li>';
+        }).join('') + '</ul>';
+      }
     }
     ans.innerHTML = html; ans.hidden = false;
     card.querySelector('.ab-act').innerHTML = ['good', 'hes', 'bad'].map(function (g) {

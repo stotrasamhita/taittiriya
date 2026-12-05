@@ -132,7 +132,8 @@ def section_index(r, S, sec):
     return r.page('%s · Taittirīya' % dict((s_, n) for s_, n, _ in SECTIONS)[sec], sec, body, on=sec)
 
 
-AB_UI = {'all': 'सर्वे', 'anu': 'अनुवाकाः', 'cont': 'आदिः', 'next': 'अनन्तरम्', 'knot': 'ग्रन्थिः',
+AB_UI = {'first': 'प्रथमा पङ्क्तिः', 'askFirst': 'अनुवद', 'where': 'स्थानम्', 'alsoOk': 'अन्यत्रापि (सम्यक्)',
+         'all': 'सर्वे', 'anu': 'अनुवाकाः', 'cont': 'आदिः', 'next': 'अनन्तरम्', 'knot': 'ग्रन्थिः',
          'askCont': 'अनुवद', 'askNext': 'अनन्तरं पञ्चाशतं वद', 'askKnot': 'अत्र किम् अनन्तरम्?',
          'reveal': 'दर्शय', 'good': 'सम्यक्', 'hes': 'संशयः', 'bad': 'न', 'also': 'अन्यत्र',
          'done': 'फलम्', 'again': 'पुनः', 'change': 'अन्यत् चिनु', 'review': 'पुनरभ्यासाय',
@@ -148,7 +149,7 @@ def abhyasa_page(r, index):
            for d in index]
     ui = {k: to(r.c, v) for k, v in AB_UI.items()}
     types = ''.join('<label class="tog s-text"><input type="checkbox" name="type" value="%s"%s> %s</label>' % (
-        v, ' checked', T(AB_UI[v])) for v in ('cont', 'next', 'knot'))
+        v, ' checked', T(AB_UI[v])) for v in ('first', 'cont', 'next', 'knot'))
     body = ('<div class="wrap narrow ab"><h1 class="s-text">%s</h1>'
             '<section id="ab-setup"><form id="ab-form">'
             '<div id="ab-rows"></div><button type="button" id="ab-add" class="ab-small" aria-label="Add a range">+</button>'

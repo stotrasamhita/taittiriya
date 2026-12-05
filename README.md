@@ -89,6 +89,9 @@ load from Google Fonts.
 Saṃhitā kāṇḍa, Brāhmaṇa aṣṭaka, Āraṇyaka, Kāṭhaka; optionally a praśna and anuvāka range) and
 question types, then marks each answer after revealing it (सम्यक् / संशयः / न):
 
+- प्रथमा पङ्क्तिः: the first line of a pañcāśat (the first pāda of a verse, else six words); recite the
+  rest. When other pañcāśats open with the same line, the prompt names the anuvāka and how many share
+  it, and the reveal lists every continuation (any is right), with the first differing word marked.
 - आदिः: the shortest unique opening of a pañcāśat (at least 3 words); recite the rest.
 - अनन्तरम्: the unique ending of a pañcāśat; recite the opening of the next.
 - ग्रन्थिः: a 5-word run that recurs in other pañcāśats; say what follows here. The reveal lists the

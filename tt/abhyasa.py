@@ -3,7 +3,8 @@
 For each division (Saṃhitā kāṇḍa 1–7, Brāhmaṇa aṣṭaka 1–3, Āraṇyaka, Kāṭhaka):
 
 * abhyasa/data/<div>.json, script-independent: the units in reading order,
-  each {id, p (page path), a (anuvāka), t (words, Devanagari without svaras,
+  each {id, p (page path), a (anuvāka), l (words in the first line: the first
+  pāda of a verse, else 6), t (words, Devanagari without svaras,
   used for matching: unique openings, repeated runs)};
 * abhyasa/<code>/<div>.json: the same words for display in that script
   (HTML, with svaras), aligned word for word with t.
@@ -63,8 +64,10 @@ def units_of(pages):
                 if len(toks) < 4:
                     continue
                 k += 1
+                first = unit_tokens({'lines': it['lines'][:1]})
+                fl = len(first) if len(it['lines']) > 1 and 3 <= len(first) <= 12 else min(6, len(toks) - 1)
                 uid = it.get('ref') or '%s.%d.%d' % ('.'.join(str(x) for x in page.parts), a['n'], k)
-                units.append({'id': uid, 'p': page.path, 'a': a['n'], 'dev': toks})
+                units.append({'id': uid, 'p': page.path, 'a': a['n'], 'l': fl, 'dev': toks})
     return units
 
 
@@ -76,7 +79,7 @@ def write_all(S, out, base, codes):
         units = units_of(pages)
         os.makedirs(os.path.join(out, 'abhyasa', 'data'), exist_ok=True)
         with open(os.path.join(out, 'abhyasa', 'data', div + '.json'), 'w', encoding='utf-8') as f:
-            json.dump({'div': div, 'units': [{'id': u['id'], 'p': u['p'], 'a': u['a'],
+            json.dump({'div': div, 'units': [{'id': u['id'], 'p': u['p'], 'a': u['a'], 'l': u['l'],
                                               't': [match_form(w) for w in u['dev']]} for u in units]},
                       f, ensure_ascii=False, separators=(',', ':'))
         for code in codes:
