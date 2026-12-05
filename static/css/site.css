@@ -218,3 +218,31 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 @media (pointer: coarse) { .share { opacity: .7; } }
 .pdf a, .books a { font-family: var(--f-ui); }
 .pdf a.dv-name { font-family: "Noto Serif Devanagari", serif; }
+
+/* अभ्यासः */
+.ab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.ab-row select, .ab-row input, #ab-count { font: 16px var(--f-text); padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.ab-row input { width: 3.2em; font-family: var(--f-ui); }
+.ab-row .x, .ab-small { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 2px 12px; font: 600 16px var(--f-ui); cursor: pointer; }
+.ab-opts { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 14px 0; }
+.ab-opts .tog { font-size: 16px; color: var(--ink); }
+.ab-go, .ab-reveal, #ab-again, #ab-change { font: 600 16px var(--f-text); border: 0; border-radius: 10px; padding: 8px 22px; background: var(--brand); color: var(--on-brand); cursor: pointer; }
+#ab-change { background: var(--chip); color: var(--ink); }
+.ab-card { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 18px 20px; margin-top: 10px; }
+.ab-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.ab-type { color: var(--accent); font-weight: 600; }
+.ab-ask { color: var(--muted); margin: 6px 0 2px; }
+.ab-prompt { margin: 4px 0 10px; }
+.ab-answer { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 6px; }
+.ab-answer .txt { line-height: var(--lh); }
+.ab-where { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.ab-also { color: var(--muted); margin: 12px 0 4px; }
+.ab-others, .ab-weak { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ab-others .txt, .ab-weak .txt { font-size: .85em; }
+.ab-others mark { background: var(--note-bg); color: inherit; border-radius: 4px; }
+.ab .ref { font: 600 13px var(--f-ui); color: var(--accent); margin-right: 6px; }
+.ab-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ab-mark { font: 600 16px var(--f-text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 20px; cursor: pointer; background: var(--card); color: var(--ink); }
+.ab-mark.good { border-color: #2F6B3A; color: #2F6B3A; } .ab-mark.bad { border-color: #9A2B1E; color: #9A2B1E; } .ab-mark.hes { border-color: var(--gold); color: var(--gold); }
+.ab-score { font-size: 18px; }
+.ab-foot { text-align: right; }

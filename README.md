@@ -82,3 +82,19 @@ Both patched fonts are under the SIL Open Font License and renamed as it
 requires: **Vedic Tamil Serif** (from Noto Serif Tamil) and **Agastya Serif
 Vedic** (from Agastya Serif, `fonts/src/AgastyaSerif.otf`). The other fonts
 load from Google Fonts.
+
+## अभ्यासः (practice)
+
+`/<code>/abhyasa/` (not linked from the menus). The reader picks one or more ranges (a division:
+Saṃhitā kāṇḍa, Brāhmaṇa aṣṭaka, Āraṇyaka, Kāṭhaka; optionally a praśna and anuvāka range) and
+question types, then marks each answer after revealing it (सम्यक् / संशयः / न):
+
+- आदिः: the shortest unique opening of a pañcāśat (at least 3 words); recite the rest.
+- अनन्तरम्: the unique ending of a pañcāśat; recite the opening of the next.
+- ग्रन्थिः: a 5-word run that recurs in other pañcāśats; say what follows here. The reveal lists the
+  other places, with the first word where each differs marked.
+
+Uniqueness and knots are judged in the picked range; two switches judge them over the whole text
+(Saṃhitā, Brāhmaṇa, or Āraṇyaka with Kāṭhaka). Data: `tt/abhyasa.py` writes `abhyasa/data/<div>.json`
+(words without svaras, for matching) and `abhyasa/<code>/<div>.json` (the same words to show);
+`static/js/abhyasa.js` makes the questions. No Tamil version (Tamil has only three texts).

@@ -81,6 +81,7 @@
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGrantha); else placeGrantha();
+  window.ttPlaceGrantha = function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGrantha); else placeGrantha(); };
 
   // a shareable link for each anuvaka
   document.addEventListener('click', function (ev) {

@@ -6,6 +6,7 @@
 import argparse, asyncio, json, os, re, shutil, sys, time
 from tt.corpus import load, GROUPS, ARANYAKA, VALLI, KATHAKA
 from tt.lipi import to, plain, SCRIPTS, ORDER
+from tt import abhyasa
 from tt.render import R, SECTIONS, e, to_deva, GR_PDF, SEC_SK, cite_sk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,6 +130,43 @@ def section_index(r, S, sec):
     whole = books_line(r, [sec]) if r.c == 'gr' else ''
     body = '<div class="wrap narrow">%s%s%s<div class="offline" data-sec="%s"></div>%s</div>' % (head, intro, whole, sec, lst)
     return r.page('%s · Taittirīya' % dict((s_, n) for s_, n, _ in SECTIONS)[sec], sec, body, on=sec)
+
+
+AB_UI = {'all': 'सर्वे', 'anu': 'अनुवाकाः', 'cont': 'आदिः', 'next': 'अनन्तरम्', 'knot': 'ग्रन्थिः',
+         'askCont': 'अनुवद', 'askNext': 'अनन्तरं पञ्चाशतं वद', 'askKnot': 'अत्र किम् अनन्तरम्?',
+         'reveal': 'दर्शय', 'good': 'सम्यक्', 'hes': 'संशयः', 'bad': 'न', 'also': 'अन्यत्र',
+         'done': 'फलम्', 'again': 'पुनः', 'change': 'अन्यत् चिनु', 'review': 'पुनरभ्यासाय',
+         'none': 'प्रश्नाः न लब्धाः', 'loading': 'आनीयते', 'digits': '०१२३४५६७८९'}
+
+
+def abhyasa_page(r, index):
+    """अभ्यासः: practice for reciting by heart (static/js/abhyasa.js). Not linked from
+    the menus; reached by its address."""
+    T = r.t
+    idx = [{'div': d['div'], 'label': to(r.c, d['label']),
+            'prasnas': [{'path': p['path'], 'title': to(r.c, '%s · %s' % (to_deva(p['n']), p['title']))} for p in d['prasnas']]}
+           for d in index]
+    ui = {k: to(r.c, v) for k, v in AB_UI.items()}
+    types = ''.join('<label class="tog s-text"><input type="checkbox" name="type" value="%s"%s> %s</label>' % (
+        v, ' checked', T(AB_UI[v])) for v in ('cont', 'next', 'knot'))
+    body = ('<div class="wrap narrow ab"><h1 class="s-text">%s</h1>'
+            '<section id="ab-setup"><form id="ab-form">'
+            '<div id="ab-rows"></div><button type="button" id="ab-add" class="ab-small" aria-label="Add a range">+</button>'
+            '<div class="ab-opts">%s</div>'
+            '<div class="ab-opts">'
+            '<label class="tog s-text"><input type="checkbox" id="ab-so"> %s</label>'
+            '<label class="tog s-text"><input type="checkbox" id="ab-sk"> %s</label></div>'
+            '<div class="ab-opts"><label class="tog s-text">%s <select id="ab-count">'
+            '<option value="10">%s</option><option value="20">%s</option><option value="0">%s</option></select></label>'
+            '<button class="ab-go s-text">%s</button> <span id="ab-status" class="s-text"></span></div>'
+            '</form></section>'
+            '<section id="ab-play" hidden><div id="ab-card" class="ab-card"></div>'
+            '<p class="ab-foot"><button type="button" id="ab-stop" class="ab-small s-text">%s</button></p></section></div>'
+            '<script>window.ABHYASA=%s</script><script src="%sstatic/js/abhyasa.js" defer></script>') % (
+        T('अभ्यासः'), types, T('आरम्भः सर्वस्मिन् पाठे अद्वितीयः'), T('ग्रन्थयः सर्वस्मात् पाठात्'),
+        T('प्रश्नाः'), T('१०'), T('२०'), T('अनन्ताः'), T('आरभस्व'), T('समापय'),
+        json.dumps({'index': idx, 'ui': ui}, ensure_ascii=False), r.base)
+    return r.page('Abhyāsa · Taittirīya', 'abhyasa', body, cls='is-abhyasa')
 
 
 def search_page(r):
@@ -321,6 +359,11 @@ def main():
                 secpath = 'suktani' if sec == 'mantra' else sec
                 crumbs = None
                 write(a.out, '%s/%s/index.html' % (code, p.path), r.text_page(p, crumbs, source_file(p))); n += 1
+    ab_index = abhyasa.write_all(S, a.out, a.base, [c for c in a.scripts.split(',') if c != 'ta'])
+    for code in a.scripts.split(','):
+        if code == 'ta':
+            continue
+        write(a.out, '%s/abhyasa/index.html' % code, abhyasa_page(R(a.base, code, has_tamil), ab_index)); n += 1
     write(a.out, 'lipi/index.html', lipi_page(a.base)); n += 1
     write(a.out, 'about/lipis/index.html', lipis_page(a.base)); n += 1
     root = home(R(a.base, 'dv', has_tamil), S).replace(

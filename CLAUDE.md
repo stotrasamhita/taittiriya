@@ -41,3 +41,5 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
   ends (`ends_from_numbers` in `tt/corpus.py`). Adding `\anuvakamend` in the .tex would be cleaner.
 - The sūkta sources (`MANTRAS` in `tt/corpus.py`) are filled only where certain; the rest are blank.
 - Grantha: the centring hack (README) to be checked against print by the editor.
+- अभ्यासः Phase 1 done (2026-12-05). Later phases, not started: spaced repetition and progress; कुत्र (where),
+  anuvāka-summary questions, teacher links; ordering and svara drills.
