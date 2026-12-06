@@ -7,7 +7,7 @@
 (function () {
   var main = document.getElementById('main'), TT = window.TT || {};
   if (!main || !main.dataset.tex) return;
-  var REPO = 'https://github.com/stotrasamhita/taittiriya/issues/new';
+  var REPO = 'https://github.com/stotrasamhita/vedamantra-book/issues/new';
   var SRC = 'https://github.com/stotrasamhita/vedamantra-book/blob/master/';
   var BLOCK = '.txt p, .txt .end';
   var label = (TT.ui && TT.ui.report) || 'शोधनं सूचय';
@@ -96,7 +96,7 @@
         '**Context:** … ' + before + ' **' + (sel || c.shown) + '** ' + after + ' …',
         '',
         '**Where:** ' + name + (at.ref ? ' · ' + at.ref : '') + ' — ' + page,
-        '**Source:** [' + main.dataset.tex + '](' + SRC + main.dataset.tex + ')',
+        '**Source:** [' + main.dataset.tex + '](' + SRC + main.dataset.tex + ') (seen on the Taittirīya site)',
         '**Script:** ' + TT.code + (TT.code !== 'dv' ? ' (selected as: ' + c.shown + ')' : ''),
         '',
         '**Correction / comment:**',

@@ -105,8 +105,8 @@ Uniqueness and knots are judged in the picked range; two switches judge them ove
 ## शोधनं सूचय (reporting a correction)
 
 On every text page, selecting a word (or a few) shows a button under the selection. It opens a new
-issue in this repo (label `correction`) with the selection in Devanagari (the same words are taken from
+issue in vedamantra-book, where the text lives (label `correction`) with the selection in Devanagari (the same words are taken from
 the Devanagari page, so it works from any script), a few words of context, the pañcāśat or anuvāka with
 a link, the `.tex` file in vedamantra-book and the reader's script; the reader writes the correction.
 The reader needs a GitHub account; nothing is sent until they submit the issue. `static/js/report.js`.
-A text correction is then made in vedamantra-book, never here.
+A display problem (a script or svara drawn wrong) is moved to this repo.
