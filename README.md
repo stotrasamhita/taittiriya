@@ -101,3 +101,12 @@ Uniqueness and knots are judged in the picked range; two switches judge them ove
 (Saṃhitā, Brāhmaṇa, or Āraṇyaka with Kāṭhaka). Data: `tt/abhyasa.py` writes `abhyasa/data/<div>.json`
 (words without svaras, for matching) and `abhyasa/<code>/<div>.json` (the same words to show);
 `static/js/abhyasa.js` makes the questions. No Tamil version (Tamil has only three texts).
+
+## शोधनं सूचय (reporting a correction)
+
+On every text page, selecting a word (or a few) shows a button under the selection. It opens a new
+issue in this repo (label `correction`) with the selection in Devanagari (the same words are taken from
+the Devanagari page, so it works from any script), a few words of context, the pañcāśat or anuvāka with
+a link, the `.tex` file in vedamantra-book and the reader's script; the reader writes the correction.
+The reader needs a GitHub account; nothing is sent until they submit the issue. `static/js/report.js`.
+A text correction is then made in vedamantra-book, never here.

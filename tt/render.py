@@ -24,7 +24,7 @@ SEC_SK = {'samhita': 'संहिता', 'brahmanam': 'ब्राह्म�
 CITE_SK = {'TS': 'तैत्तिरीयसंहिता', 'TB': 'तैत्तिरीयब्राह्मणम्', 'TA': 'तैत्तिरीयारण्यकम्'}
 # strings the reader script shows (offline saving), given per page in its script
 UI = {'offline': 'अन्तर्जालं विना पठनाय', 'pages': 'पुटानि', 'saving': 'रक्ष्यते', 'saved': 'रक्षितानि',
-      'failed': 'न रक्षितानि', 'all': 'सर्वम्'}
+      'failed': 'न रक्षितानि', 'all': 'सर्वम्', 'report': 'शोधनं सूचय'}
 
 
 def sk_ref(page):
@@ -152,9 +152,10 @@ class R:
                 '<script src="%sstatic/js/reader.js" defer></script></body></html>'
                 % (' · '.join('<a href="%s">%s</a>' % (u, self.t(l)) for u, l in links), self.base))
 
-    def page(self, title, path, body, on='', src='', desc='', cls=''):
+    def page(self, title, path, body, on='', src='', desc='', cls='', tex=''):
         return (self.head(title, path, desc) + '<body class="s-%s %s">' % (self.c, cls) + self.mast(on)
-                + self.tamil_note() + '<main id="main" data-sec="%s">' % on + body + '</main>' + self.foot(src))
+                + self.tamil_note() + '<main id="main" data-sec="%s"%s>' % (on, ' data-tex="%s"' % tex if tex else '') + body + '</main>'
+                + ('<script src="%sstatic/js/report.js" defer></script>' % self.base if tex else '') + self.foot(src))
 
     def tamil_note(self):
         if self.c == 'ta':
@@ -273,7 +274,7 @@ class R:
             # the one English line besides the navigation bar (the editor's choice); देवनागरी stays in Devanagari
             'PDF: ' + ' · '.join('<a href="%s"%s>%s</a>' % (u, ' class="dv-name"' if l == 'देवनागरी' else '', e(l)) for l, u in pdfs))
         return self.page('%s · %s' % (to(self.c, page.title), page.en), page.path, body,
-                         on=page.section if page.section != 'suktani' else 'suktani', src=src,
+                         on=page.section if page.section != 'suktani' else 'suktani', src=src, tex=page.tex,
                          desc='%s, with svaras, in %s.' % (page.en, SCRIPTS[self.c][2]))
 
     def crumbs(self, *items):

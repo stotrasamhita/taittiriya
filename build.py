@@ -317,10 +317,10 @@ def app(out, base, codes):
     write(out, 'offline/index.html', rr.page('Offline · Taittirīya', '', '<div class="wrap narrow"><h1 class="s-text">%s</h1>'
           '<p class="lede s-text">%s</p><p class="s-text"><a href="%s">%s</a></p></div>' % (
               rr.t('अन्तर्जालं नास्ति'), rr.t('इदं पुटम् अस्मिन् यन्त्रे न रक्षितम्'), base, rr.t('तैत्तिरीयम्'))))
-    core = [base + 'offline/', base + 'static/css/site.css', base + 'static/js/reader.js', base + 'manifest.webmanifest',
+    core = [base + 'offline/', base + 'static/css/site.css', base + 'static/js/reader.js', base + 'static/js/report.js', base + 'manifest.webmanifest',
             base + 'static/icons/icon-192.png'] + [base + 'static/fonts/' + f for f in sorted(os.listdir(os.path.join(out, 'static', 'fonts')))]
     h = hashlib.sha1()
-    for f in ('static/css/site.css', 'static/js/reader.js'):
+    for f in ('static/css/site.css', 'static/js/reader.js', 'static/js/report.js'):
         h.update(open(os.path.join(out, f), 'rb').read())
     sw = open(os.path.join(HERE, 'static', 'js', 'sw.template.js'), encoding='utf-8').read()
     sw = sw.replace('__VERSION__', h.hexdigest()[:10]).replace('__BASE__', base).replace('__CORE__', json.dumps(core))

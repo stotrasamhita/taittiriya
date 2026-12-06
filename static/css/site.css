@@ -246,3 +246,8 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .ab-mark.good { border-color: #2F6B3A; color: #2F6B3A; } .ab-mark.bad { border-color: #9A2B1E; color: #9A2B1E; } .ab-mark.hes { border-color: var(--gold); color: var(--gold); }
 .ab-score { font-size: 18px; }
 .ab-foot { text-align: right; }
+
+/* शोधनं सूचय: the button under a selection in the text (static/js/report.js) */
+.report { position: absolute; z-index: 30; font: 600 14px var(--f-text); padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--brand); color: var(--on-brand); box-shadow: 0 2px 10px rgba(0,0,0,.18); cursor: pointer; }
+.report[hidden] { display: none; }

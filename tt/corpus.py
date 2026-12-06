@@ -81,6 +81,7 @@ class Page:
         self.blocks = []       # see Builder
         self.cite = ''         # where in the sakha (suktas)
         self.prev = self.next = None
+        self.tex = ''          # the source file in vedamantra-book
 
     @property
     def path(self):
@@ -274,6 +275,7 @@ def load(src):
         p += 1
         pg = Page('samhita', [kanda, p], sect, 'Saṃhitā %d.%d' % (kanda, p),
                   pdf=PDF + 'kandas-kindle-pdf/TaittiriyaSamhita-%d-%d.pdf' % (kanda, p))
+        pg.tex = 'kandas/TaittiriyaSamhita-Kandas.tex'
         S['samhita'].append(build_page(pg, evs, True))
 
     ashtaka = 0; prev_chapt = None
@@ -283,11 +285,13 @@ def load(src):
         p += 1
         pg = Page('brahmanam', [ashtaka, p], sect, 'Brāhmaṇa %d.%d' % (ashtaka, p),
                   pdf=PDF + 'ashtakas-pdf/TaittiriyaBrahmanam-%d-%d.pdf' % (ashtaka, p))
+        pg.tex = 'ashtakas/TaittiriyaBrahmanam-Ashtakams.tex'
         S['brahmanam'].append(build_page(pg, evs, True))
 
     for i, (chapt, sect, evs) in enumerate(split(ev('aranyakas/Kathaka.tex'), 'sect'), 1):
         pg = Page('kathakam', [i], sect, 'Kāṭhaka %d (TB 3.%d): %s' % (i, 9 + i, KATHAKA[i - 1]),
                   pdf=PDF + 'aranyakas-pdf/Kathaka.pdf')
+        pg.tex = 'aranyakas/Kathaka.tex'
         S['kathakam'].append(build_page(pg, evs))
 
     for fname, nums, name in ARANYAKA:
@@ -296,6 +300,7 @@ def load(src):
             evs = ends_from_numbers(evs)
             en = 'Āraṇyaka %d: %s' % (n, VALLI.get(n, name))
             pg = Page('aranyakam', [n], sect, en, pdf=PDF + 'aranyakas-pdf/%s.pdf' % fname)
+            pg.tex = 'aranyakas/%s.tex' % fname
             S['aranyakam'].append(build_page(pg, evs))
 
     for slug, fname, en, grp, cite in MANTRAS:
@@ -310,7 +315,7 @@ def load(src):
                 del evs[i]
                 break
         pg = Page('suktani', [slug], title, en, pdf=PDF + 'mantras-pdf/%s.pdf' % fname)
-        pg.group, pg.cite, pg.tamil = grp, cite, slug in TAMIL
+        pg.group, pg.cite, pg.tamil, pg.tex = grp, cite, slug in TAMIL, path
         S['mantra'].append(build_page(pg, evs))
 
     order = S['samhita'] + S['brahmanam'] + S['kathakam'] + S['aranyakam']
