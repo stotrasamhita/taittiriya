@@ -89,7 +89,7 @@ load from Google Fonts.
 Saṃhitā kāṇḍa, Brāhmaṇa aṣṭaka, Āraṇyaka, Kāṭhaka; optionally a praśna and anuvāka range) and
 question types, then marks each answer after revealing it (सम्यक् / संशयः / न):
 
-- प्रथमा पङ्क्तिः: the first line of a pañcāśat (the first pāda of a verse, else six words); recite the
+- प्रथमा पङ्क्तिः: the first line of an anuvāka (default) or, by a switch, of any pañcāśat (the first pāda of a verse, else six words); recite the
   rest. When other pañcāśats open with the same line, the prompt names the anuvāka and how many share
   it, and the reveal lists every continuation (any is right), with the first differing word marked.
 - आदिः: the shortest unique opening of a pañcāśat (at least 3 words); recite the rest.

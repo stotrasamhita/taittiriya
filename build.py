@@ -149,7 +149,8 @@ def abhyasa_page(r, index):
            for d in index]
     ui = {k: to(r.c, v) for k, v in AB_UI.items()}
     types = ''.join('<label class="tog s-text"><input type="checkbox" name="type" value="%s"%s> %s</label>' % (
-        v, ' checked', T(AB_UI[v])) for v in ('first', 'cont', 'next', 'knot'))
+        v, ' checked', T(AB_UI[v])) + (' <select id="ab-fl" class="s-text"><option value="a">%s</option><option value="p">%s</option></select>' % (
+            T('अनुवाकस्य'), T('पञ्चाशतः')) if v == 'first' else '') for v in ('first', 'cont', 'next', 'knot'))
     body = ('<div class="wrap narrow ab"><h1 class="s-text">%s</h1>'
             '<section id="ab-setup"><form id="ab-form">'
             '<div id="ab-rows"></div><button type="button" id="ab-add" class="ab-small" aria-label="Add a range">+</button>'

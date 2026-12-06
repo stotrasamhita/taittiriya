@@ -4,7 +4,8 @@
    recites, reveals the answer and marks it (सम्यक् / संशयः / न).
 
    Question types
-   - प्रथमा पङ्क्तिः (first line): the first line of a pañcāśat (the first pāda
+   - प्रथमा पङ्क्तिः (first line): the first line of an anuvāka (by default) or
+     of any pañcāśat (the first pāda
      of a verse, else six words); recite the rest. When other pañcāśats open
      with the same line, the prompt names the anuvāka and how many share the
      line, and the reveal shows every continuation (any of them is right).
@@ -40,7 +41,7 @@
     ]).then(function (res) {
       var units = res[0].units;
       units.forEach(function (u, i) { u.w = res[1][i]; u.div = div; u.i = i; u.key = u.t.join(' '); });
-      units.forEach(function (u, i) { u.next = units[i + 1] || null; });
+      units.forEach(function (u, i) { var w = units[i - 1]; u.next = units[i + 1] || null; u.af = !w || w.p !== u.p || w.a !== u.a; });
       return units;
     });
     return cache[div];
@@ -85,13 +86,13 @@
                from: digitsIn(row.querySelector('.f').value), to: digitsIn(row.querySelector('.t').value) };
     });
     var types = Array.prototype.filter.call(form.querySelectorAll('input[name=type]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
-    return { rows: rs, types: types.length ? types : ['first'], strictOpen: $('#ab-so').checked, strictKnot: $('#ab-sk').checked, count: +$('#ab-count').value };
+    return { rows: rs, types: types.length ? types : ['first'], strictOpen: $('#ab-so').checked, strictKnot: $('#ab-sk').checked, firstOf: $('#ab-fl').value, count: +$('#ab-count').value };
   }
   var saved = get(KEY, null);
   (saved && saved.rows && saved.rows.length ? saved.rows : [null]).forEach(addRow);
   if (saved) {
     form.querySelectorAll('input[name=type]').forEach(function (c) { c.checked = saved.types.indexOf(c.value) >= 0; });
-    $('#ab-so').checked = !!saved.strictOpen; $('#ab-sk').checked = !!saved.strictKnot;
+    $('#ab-so').checked = !!saved.strictOpen; if (saved.firstOf) $('#ab-fl').value = saved.firstOf; $('#ab-sk').checked = !!saved.strictKnot;
     if (saved.count !== undefined) $('#ab-count').value = String(saved.count);
   }
   $('#ab-add').addEventListener('click', function () { addRow(); });
@@ -133,6 +134,7 @@
       S = { cfg: cfg, scope: scope, cmpOpen: cfg.strictOpen && all.length ? all : scope,
             cmpKnot: cfg.strictKnot && all.length ? all : scope, n: 0, results: [], used: {} };
       S.knots = knotIndex(S.cmpKnot, scope);
+      S.anuFirst = scope.filter(function (u) { return u.af; });
       $('#ab-status').textContent = '';
       $('#ab-setup').hidden = true; $('#ab-play').hidden = false;
       next();
@@ -186,7 +188,8 @@
         return { type: 'knot', u: u, prompt: [Math.max(0, j - 6), j + 5], answer: [j + 5, Math.min(u.t.length, j + 13)],
                  others: k.occ.filter(function (o) { return o[0] !== u; }) };
       }
-      u = pick(S.scope);
+      u = pick(type === 'first' && S.cfg.firstOf !== 'p' ? S.anuFirst : S.scope);
+      if (!u) { types = types.filter(function (x) { return x !== type; }); if (!types.length) return null; continue; }
       if (type === 'next') {
         if (!u.next || S.used['n' + u.id]) continue;
         S.used['n' + u.id] = 1;
@@ -197,7 +200,7 @@
         if (S.used['f' + u.id]) continue;
         S.used['f' + u.id] = 1;
         var L = Math.max(1, Math.min(u.l || 6, u.t.length - 1)), head = u.t.slice(0, L).join(' ');
-        var same = S.cmpOpen.filter(function (v) { return v !== u && v.t.length > L && v.t.slice(0, L).join(' ') === head; });
+        var same = S.cmpOpen.filter(function (v) { return v !== u && (S.cfg.firstOf === 'p' || v.af) && v.t.length > L && v.t.slice(0, L).join(' ') === head; });
         return { type: 'first', u: u, prompt: [0, L], answer: [L, u.t.length], same: same };
       }
       if (S.used['c' + u.id]) continue;

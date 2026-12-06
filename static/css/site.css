@@ -221,7 +221,7 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 
 /* अभ्यासः */
 .ab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
-.ab-row select, .ab-row input, #ab-count { font: 16px var(--f-text); padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.ab-row select, .ab-row input, #ab-count, #ab-fl { font: 16px var(--f-text); padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
 .ab-row input { width: 3.2em; font-family: var(--f-ui); }
 .ab-row .x, .ab-small { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 2px 12px; font: 600 16px var(--f-ui); cursor: pointer; }
 .ab-opts { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 14px 0; }
