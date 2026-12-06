@@ -1,8 +1,9 @@
 name: Build and deploy
 
 # Builds the site from vedamantra-book (master) and publishes it at
-# https://stotrasamhita.github.io/taittiriya/. Runs on every push here, daily
-# (to pick up corrections made in vedamantra-book), and by hand.
+# https://stotrasamhita.github.io/taittiriya/. Runs on every push here, by hand,
+# and daily: the daily run rebuilds only if vedamantra-book has a commit the live
+# site was not built from (the site's source.txt names that commit).
 on:
   push:
     branches: [main]
@@ -22,13 +23,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.cmp.outputs.build }}
+    steps:
+      - id: cmp
+        run: |
+          head=$(git ls-remote https://github.com/stotrasamhita/vedamantra-book.git refs/heads/master | cut -f1)
+          live=$(curl -fsSL https://stotrasamhita.github.io/taittiriya/source.txt 2>/dev/null | head -1 || true)
+          echo "vedamantra-book master: $head; live site built from: ${live:-unknown}"
+          if [ "${{ github.event_name }}" != schedule ] || [ "$head" != "$live" ]; then
+            echo build=true >> "$GITHUB_OUTPUT"
+          else
+            echo "No new vedamantra-book commit: nothing to rebuild."
+            echo build=false >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: stotrasamhita/vedamantra-book
+          ref: master
           path: vedamantra-book
           sparse-checkout: |
             kandas
@@ -45,6 +66,8 @@ jobs:
         run: python -m unittest discover tests
       - name: Build
         run: python build.py --src vedamantra-book --out public --base /taittiriya/
+      - name: Record the vedamantra-book commit
+        run: git -C vedamantra-book rev-parse HEAD > public/source.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
