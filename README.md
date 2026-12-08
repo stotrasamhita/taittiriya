@@ -43,7 +43,9 @@ hand. In the repo settings, Pages must use **GitHub Actions** as its source.
 | `tt/corpus.py` | The catalogue (sections, sūkta list, groups, sources) and the page model: anuvākas, pañcāśats with their numbers, closing summaries. |
 | `tt/lipi.py` | Devanagari to each script, keeping every Vedic mark. The rules per script are below. |
 | `tt/render.py`, `build.py` | The HTML, one tree per script (`/dv/ /te/ /kn/ /ml/ /gr/ /tg/ /ta/`), the section indexes, the scripts page and the search index (Pagefind, built from svara-free text so a search needs no svaras). |
-| `static/` | CSS, the reader script (script picker, svaras on/off, numbers, line by line, text size, go to a reference) and the two patched fonts. |
+| `tt/pancasat.py` | The pada form of a pañcāśat end that falls mid-sentence, and the start of the next pañcāśat with its word whole, from vedamantra-book's pada TSV and its own `pada/` tools (`sandhi.join` for the junction, `accent.decode/encode` for the svaras). Junctions it cannot align stay in the saṃhitā form; the build prints the count. |
+| `tt/junction.py` | Anusvāra between words in the parasavarṇa form (तेषां॒ तद् → तेषा॒न्तद्, सं भ॑रति → सम्भ॑रति, इ॒मं लो॒कम् → इ॒मल्ँलो॒कम्). Tests in `tests/test_junction.py`. |
+| `static/` | CSS, the reader script (script picker, settings, go to a reference) and the two patched fonts. |
 | `fonts/build_fonts.py` | Makes the patched fonts. Run by hand; the outputs are committed. |
 
 ## The app
@@ -61,6 +63,19 @@ about 8 MB per script). Pages not saved show a short offline note.
 `static/js/sw.template.js`, versioned by the CSS and JS it serves) and a
 `<script>/offline.json` list of pages per section. Pages are fetched network
 first, so corrections appear as soon as the reader is online.
+
+## Settings
+
+`/<script>/settings/` keeps the reader's choices in localStorage (`tt-prefs`): script, theme (auto, light,
+dark), text size, svaras, numbers, line by line, and two ways of writing the text that books differ on:
+
+- **End of a pañcāśat inside a sentence** (`pe`): the saṃhitā form as in the .tex (दक्षि॑णा- | ऽसि), or the
+  pada form (दक्षि॑णा | अ॒सि॒). Both are in every page (`.pe-s`, `.pe-p`); the class `pp` on `<html>` picks one.
+- **Anusvāra between words** (`anus`): as in the .tex, or parasavarṇa. Every text page has a copy of its text
+  in that form beside it (`ps.html`), which reader.js swaps in.
+
+The tabs (Read, Search, Settings, About) sit in the masthead on wide screens and at the foot on phones.
+A correction reported while either option is on says so in the issue.
 
 ## Svaras in each script
 

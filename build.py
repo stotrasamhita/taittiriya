@@ -10,7 +10,7 @@ from tt import abhyasa
 from tt.render import R, SECTIONS, e, to_deva, GR_PDF, SEC_SK, cite_sk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TA_PATHS = {'', 'suktani', 'search'}
+TA_PATHS = {'', 'suktani', 'search', 'settings', 'about'}
 
 
 def write(out, rel, text):
@@ -186,7 +186,101 @@ def search_page(r):
             'showImages:false,translations:%s,processResult:function(r){'
             'r.url=r.url.replace("/_s/","/").replace(/\\/a(\\d+)\\.html$/,"/#a$1").replace(/\\/x\\d+\\.html$/,"/");'
             'return r}})})</script>') % (r.t('अन्वेषणम्'), hint, r.base, r.base, json.dumps(r.base), tr)
-    return r.page('Search · Taittirīya', 'search', body)
+    return r.page('Search · Taittirīya', 'search', body, on='search')
+
+
+def pe_example(S):
+    """A pañcāśat end in both forms for the settings page: (saṃhitā, pada), Devanagari."""
+    items = [it for p in S['samhita'] for b in p.blocks if b['k'] == 'anu' for it in b['items'] if it['k'] == 'p']
+    for P, Q in zip(items, items[1:]):
+        if P.get('ref') == '1.2.4.1' and 'end' in P.get('pe', {}) and 'start' in Q.get('pe', {}):
+            pt = ' '.join(''.join(t for _, t in l) for l in P['lines']).split()[-3:]
+            qt = ' '.join(''.join(t for _, t in l) for l in Q['lines']).split()[:2]
+            (oe, ne), (os_, ns) = P['pe']['end'], Q['pe']['start']
+            sep = ' (%s) ' % to_deva(P['num'] or 1)
+            sam = ' '.join(pt) + sep + ' '.join(qt)
+            pad = sam.replace(oe + sep + os_, ne + sep + ns, 1)
+            return sam, pad
+    return 'दक्षि॑णा- (९) ऽसि', 'दक्षि॑णा (९) अ॒सि॒'
+
+
+def settings_page(r, S):
+    """Settings: script, theme, text size, svaras, numbers, lines, and the two ways of
+    writing the text (pañcāśat ends, anusvāra junctions). Kept in localStorage tt-prefs
+    by reader.js; every reading page follows them."""
+    from tt.junction import parasavarna
+    T = r.t_text
+    sam, pad = pe_example(S)
+    jx = 'तेषां॒ तद्भा॑ग॒धेयं॑ · सं भ॑रति · इ॒मं लो॒कम्'
+    def seg(name, opts):
+        return '<div class="seg" role="radiogroup" data-k="%s">%s</div>' % (name, ''.join(
+            '<label><input type="radio" name="%s" value="%s"> <span>%s</span></label>' % (name, v, lab) for v, lab in opts))
+    def row(title, ctl, note='', ex=''):
+        return ('<div class="srow"><div class="sl"><h2>%s</h2>%s</div><div class="sc">%s</div>%s</div>'
+                % (title, '<p>%s</p>' % note if note else '', ctl, ex))
+    def pick(name, rows):
+        return '<div class="opts" role="radiogroup" data-k="%s">%s</div>' % (name, ''.join(
+            '<label class="opt"><input type="radio" name="%s" value="%s"><span class="ot">%s</span>'
+            '<span class="ox s-text">%s</span></label>' % (name, v, lab, ex) for v, lab, ex in rows))
+    scripts = ''.join('<a class="chip s-%s%s" href="%s">%s</a>' % (
+        k, ' on' if k == r.c else '', r.url('settings', k), e(SCRIPTS[k][1])) for k in ORDER)
+    tog = lambda k, lab: '<label class="tog big"><input type="checkbox" data-k="%s"> %s</label>' % (k, lab)
+    body = ('<div class="wrap narrow settings"><h1>Settings</h1>'
+            '<p class="lede">Kept on this device and used on every page. Nothing is sent anywhere.</p>'
+            + row('Script', '<div class="chips">%s</div>' % scripts,
+                  'Every page in each script. <a href="%slipi/">The letters and svaras</a> · <a href="%s">why an Indian script</a>.' % (r.base, r.lipis))
+            + row('Theme', seg('theme', [('', 'Auto'), ('light', 'Light'), ('dark', 'Dark')]))
+            + row('Text size', '<input type="range" data-k="size" min="16" max="34" value="21" aria-label="Text size">',
+                  ex='<p class="sample s-text">%s</p>' % T('इ॒षे त्वो॒र्जे त्वा॑ वा॒यवः॑ स्थ'))
+            + row('Reading', '<div class="togs">%s%s%s</div>' % (
+                tog('svara', 'Svaras'), tog('num', 'Numbers of pañcāśats and verses'), tog('lines', 'Line by line')))
+            + row('End of a pañcāśat inside a sentence',
+                  pick('pe', [('s', 'Saṃhitā form: the text runs on into the next pañcāśat', T(sam)),
+                              ('p', 'Pada form: the last word in pause, the next pañcāśat begins with its word whole', T(pad))]),
+                  'The Saṃhitā is divided every fifty words, often mid-sentence. Books print the break both ways. '
+                  'The pada form is worked out from the pada pāṭha; where it cannot be, the saṃhitā form stays.')
+            + row('Anusvāra between words',
+                  pick('anus', [('a', 'Anusvāra, the words apart (as in the source)', T(jx)),
+                                ('p', 'The nasal of the next letter, the words joined; anunāsika before य ल व', T(parasavarna(jx)))]),
+                  'Devanagari books mostly print the first, Grantha books the second. Inside a word, and before श ष स ह र, nothing changes.')
+            + row('Offline', '<div class="offline" data-sec="*"></div><button class="install inline" id="install2" hidden>Install the app</button>',
+                  'Keep pages on this device to read without a connection.')
+            + '<p class="reset"><button type="button" id="s-reset">Reset all settings</button></p></div>')
+    return r.page('Settings · Taittirīya', 'settings', body, on='settings', cls='is-settings')
+
+
+def about_page(r, S):
+    T = r.t
+    n_anu = anu_count(S['samhita']) + anu_count(S['brahmanam']) + anu_count(S['aranyakam']) + anu_count(S['kathakam'])
+    body = ('<div class="wrap narrow about"><h1>About</h1>'
+            '<p class="lede s-text">%s</p>'
+            '<p>The Taittirīya Saṃhitā, Brāhmaṇa, Āraṇyaka and Kāṭhaka, with svaras, and the sūktas and mantras in daily use: '
+            '%s anuvākas in all, in Devanagari, Telugu, Kannada, Malayalam, Grantha and Tamil-Grantha '
+            '(Rudram, Camakam and Puruṣa Sūktam also in Tamil).</p>'
+            '<h2>The text</h2>'
+            '<p>Everything here is built from <a href="%s">vedamantra-book</a>, where the text is kept and corrected, '
+            'and follows it within a day. The Saṃhitā is checked against its pada pāṭha word by word. '
+            'The PDF of each page is linked at its foot.</p>'
+            '<h2>How to read it</h2>'
+            '<ul><li><a href="%s">Settings</a> choose the script, the theme, the size of the text, svaras and numbers, '
+            'and two ways of writing the text that books differ on: the end of a pañcāśat inside a sentence '
+            '(saṃhitā or pada form), and the anusvāra between words (anusvāra, or the nasal of the next letter).</li>'
+            '<li>Go to a reference by typing it in the bar above the text: १.२.३ (Saṃhitā), TB 2.1.4, TA 10.1.</li>'
+            '<li>The link button beside an anuvāka copies a link to it.</li>'
+            '<li><a href="%slipi/">The letters and svaras</a> of each script.</li></ul>'
+            '<h2>Corrections</h2>'
+            '<p>Select a word in the text and press <b class="s-text">%s</b>: it opens an issue on GitHub with the place and the '
+            'Devanagari text filled in, for you to add the correction. It needs a GitHub account.</p>'
+            '<h2>As an app</h2>'
+            '<p>The site installs as an app (from the browser menu, or the Install button where it appears) and keeps '
+            'the pages you have read for use offline. In <a href="%s">Settings</a> you can save whole sections in advance.</p>'
+            '<h2>Credits</h2>'
+            '<p>Text and typesetting: the vedamantra-book project. Fonts: Noto Serif (Devanagari, Telugu, Kannada, Malayalam, '
+            'Grantha) and Agastya Serif, adapted for Vedic svaras. Part of <a href="%s">StotraSamhita</a>.</p>'
+            '</div>') % (T('कृष्णयजुर्वेदः · तैत्तिरीयशाखा'), to(r.c, to_deva(n_anu)) if r.c != 'ta' else n_anu,
+                         'https://github.com/stotrasamhita/vedamantra-book', r.url('settings'), r.base,
+                         T('शोधनं सूचय'), r.url('settings'), 'https://stotrasamhita.github.io/')
+    return r.page('About · Taittirīya', 'about', body, on='about', cls='is-about')
 
 
 SAMPLE = 'स॒हस्र॑शीर्षा॒ पुरु॑षः। अतो॒ ज्यायाꣴ॑श्च॒ पूरु॑षः। पुरु॑ष ए॒वेदꣳ सर्वम्᳚।'
@@ -350,6 +444,8 @@ def main():
         r = R(a.base, code, has_tamil)
         write(a.out, '%s/index.html' % code, home(r, S)); n += 1
         write(a.out, '%s/search/index.html' % code, search_page(r)); n += 1
+        write(a.out, '%s/settings/index.html' % code, settings_page(r, S)); n += 1
+        write(a.out, '%s/about/index.html' % code, about_page(r, S)); n += 1
         for sec in ('samhita', 'brahmanam', 'aranyakam', 'kathakam', 'suktani'):
             if code == 'ta' and sec != 'suktani':
                 continue
@@ -361,6 +457,10 @@ def main():
                 secpath = 'suktani' if sec == 'mantra' else sec
                 crumbs = None
                 write(a.out, '%s/%s/index.html' % (code, p.path), r.text_page(p, crumbs, source_file(p))); n += 1
+                # the same text with parasavarna at anusvara junctions, swapped in by reader.js
+                r.jn = True
+                write(a.out, '%s/%s/ps.html' % (code, p.path), r.blocks(p))
+                r.jn = False
     ab_index = abhyasa.write_all(S, a.out, a.base, [c for c in a.scripts.split(',') if c != 'ta'])
     for code in a.scripts.split(','):
         if code == 'ta':

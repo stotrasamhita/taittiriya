@@ -20,10 +20,10 @@
 
   // the app: service worker, install button, save for offline
   if ('serviceWorker' in navigator) navigator.serviceWorker.register(TT.base + 'sw.js', { scope: TT.base }).catch(function () {});
-  var inst = document.getElementById('install'), deferred = null;
-  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); deferred = ev; if (inst) inst.hidden = false; });
-  if (inst) inst.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { inst.hidden = true; deferred = null; }); });
-  window.addEventListener('appinstalled', function () { if (inst) inst.hidden = true; });
+  var inst = document.getElementById('install'), inst2 = document.getElementById('install2'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); deferred = ev; if (inst) inst.hidden = false; if (inst2) inst2.hidden = false; });
+  [inst, inst2].forEach(function (b) { if (b) b.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { [inst, inst2].forEach(function (x) { if (x) x.hidden = true; }); deferred = null; }); }); });
+  window.addEventListener('appinstalled', function () { [inst, inst2].forEach(function (x) { if (x) x.hidden = true; }); });
   var boxes = document.querySelectorAll('.offline');
   if (boxes.length && 'serviceWorker' in navigator && window.caches) {
     fetch(TT.base + TT.code + '/offline.json').then(function (r) { return r.json(); }).then(function (data) {
@@ -44,6 +44,7 @@
         box.addEventListener('click', function (ev) {
           var b = ev.target.closest('button'); if (!b) return;
           var sec = byKey[b.dataset.k], urls = [data.home].concat(sec.urls);
+          if (prefs.anus === 'p') urls = urls.concat(sec.urls.map(function (u) { return u + 'ps.html'; }));
           navigator.serviceWorker.ready.then(function (reg) {
             var ch = new MessageChannel();
             ch.port1.onmessage = function (m) {
@@ -96,9 +97,10 @@
     } else { location.hash = b.dataset.h; }
   });
 
-  // reading options
+  // reading options, kept in tt-prefs: theme, size, svara, num, lines, pe (pañcāśat ends:
+  // s saṃhitā / p pada), anus (anusvāra junctions: a anusvāra / p parasavarṇa)
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
-  var MARKS = /[॒॑᳚᳴]/g, saved = null;
+  var MARKS = /[॒॑᳚᳴]/g, saved = null;
   function svaras(on) {
     var root = document.querySelector('.txt'); if (!root) return;
     if (!on) {
@@ -107,22 +109,68 @@
       while ((n = w.nextNode())) { if (MARKS.test(n.nodeValue)) { saved.push([n, n.nodeValue]); n.nodeValue = n.nodeValue.replace(MARKS, ''); } MARKS.lastIndex = 0; }
     } else if (saved) { saved.forEach(function (p) { p[0].nodeValue = p[1]; }); saved = null; }
   }
+  // the parasavarṇa copy of the text (ps.html beside the page), swapped in place
+  var txt = document.querySelector('.txt[data-ps]'), orig = null, psOn = false;
+  function junctions(want) {
+    if (!txt || want === psOn) return Promise.resolve();
+    psOn = want;
+    var put = function (html) {
+      svaras(true);
+      txt.innerHTML = html;
+      if (prefs.svara === false) svaras(false);
+      if (window.ttPlaceGrantha) window.ttPlaceGrantha();
+      if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+      document.dispatchEvent(new Event('tt-text'));
+    };
+    if (!want) { if (orig !== null) put(orig); return Promise.resolve(); }
+    if (orig === null) { svaras(true); orig = txt.innerHTML; if (prefs.svara === false) svaras(false); }
+    return fetch(location.pathname.replace(/[^/]*$/, '') + txt.dataset.ps).then(function (r) {
+      if (!r.ok) throw r; return r.text();
+    }).then(function (html) { if (psOn) put(html); }).catch(function () { psOn = false; doc.classList.remove('ps'); });
+  }
   function apply() {
     document.body.classList.toggle('nonum', prefs.num === false);
     document.body.classList.toggle('flow', prefs.lines === false);
-    if (prefs.size) doc.style.setProperty('--fs', prefs.size + 'px');
+    if (prefs.size) doc.style.setProperty('--fs', prefs.size + 'px'); else doc.style.removeProperty('--fs');
+    if (prefs.theme) doc.dataset.theme = prefs.theme; else delete doc.dataset.theme;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(doc).getPropertyValue('--brand').trim() || '#4B1D52';
+    doc.classList.toggle('pp', prefs.pe === 'p');
+    doc.classList.toggle('ps', prefs.anus === 'p');
     svaras(prefs.svara !== false);
     document.body.classList.toggle('nosv', prefs.svara === false);
+    junctions(prefs.anus === 'p');
   }
-  function bind(id, key, prop) {
-    var el = document.getElementById(id); if (!el) return;
-    if (prop === 'checked') el.checked = prefs[key] !== false; else if (prefs[key]) el.value = prefs[key];
-    el.addEventListener(prop === 'checked' ? 'change' : 'input', function () {
-      prefs[key] = prop === 'checked' ? el.checked : +el.value; set('tt-prefs', JSON.stringify(prefs)); apply();
-    });
+  function save() { set('tt-prefs', JSON.stringify(prefs)); apply(); }
+  // controls: the bar over the text (ids) and the settings page (data-k)
+  function bind(el, key) {
+    if (!el) return;
+    if (el.type === 'checkbox') {
+      el.checked = prefs[key] !== false;
+      el.addEventListener('change', function () { prefs[key] = el.checked; save(); });
+    } else if (el.type === 'range') {
+      if (prefs[key]) el.value = prefs[key];
+      el.addEventListener('input', function () { prefs[key] = +el.value; save(); });
+    } else if (el.type === 'radio') {
+      var dflt = { theme: '', pe: 's', anus: 'a' }[key];
+      el.checked = (prefs[key] === undefined ? dflt : prefs[key]) === el.value;
+      el.addEventListener('change', function () { if (el.checked) { if (el.value === dflt) delete prefs[key]; else prefs[key] = el.value; save(); } });
+    }
   }
-  bind('o-svara', 'svara', 'checked'); bind('o-num', 'num', 'checked'); bind('o-lines', 'lines', 'checked'); bind('o-size', 'size', 'value');
+  bind(document.getElementById('o-svara'), 'svara'); bind(document.getElementById('o-num'), 'num');
+  bind(document.getElementById('o-lines'), 'lines'); bind(document.getElementById('o-size'), 'size');
+  document.querySelectorAll('[data-k]').forEach(function (box) {
+    var key = box.dataset.k;
+    if (box.tagName === 'INPUT') bind(box, key);
+    else box.querySelectorAll('input').forEach(function (el) { bind(el, key); });
+  });
+  var reset = document.getElementById('s-reset');
+  if (reset) reset.addEventListener('click', function () { prefs = {}; save(); location.reload(); });
+  // the settings page's own preview of the size
   apply();
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === 'tt-prefs') { try { prefs = JSON.parse(ev.newValue || '{}') || {}; } catch (e) { prefs = {}; } apply(); }
+  });
 
   // go to a reference: "TS 1.2.3", "TB 2.1.4", "TA 10.1", or bare numbers (3 = TS, 2 = TA)
   var form = document.querySelector('.goto');

@@ -22,11 +22,19 @@
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     return el && el.closest ? el.closest(BLOCK) : null;
   }
+  // the text as shown: of the two forms at a pañcāśat edge (.pe-s / .pe-p) only the one in view
+  var HIDDEN = function () { return document.documentElement.classList.contains('pp') ? '.pe-s' : '.pe-p'; };
+  function shownText(frag, hidden) {
+    var d = document.createElement('div'); d.appendChild(frag);
+    d.querySelectorAll(hidden || HIDDEN()).forEach(function (x) { x.remove(); });
+    return d.textContent;
+  }
   function wordsUpTo(block, node, off) {
     var r = document.createRange();
     r.setStart(block, 0); r.setEnd(node, off);
-    return r.toString();
+    return shownText(r.cloneContents());
   }
+  var textOf = function (b, hidden) { return shownText(b.cloneNode(true), hidden); };
   var split = function (s) { return s.split(/\s+/).filter(Boolean); };
 
   // the selection as [block index, first word, last word], or null
@@ -41,11 +49,11 @@
     if (endB === b) {
       to = split(wordsUpTo(b, r.endContainer, r.endOffset)).length - 1;
     } else {
-      to = split(b.textContent).length - 1;   // a selection running on: cut at the paragraph's end
+      to = split(textOf(b)).length - 1;   // a selection running on: cut at the paragraph's end
     }
     if (to < from) return null;
     var all = Array.prototype.slice.call(main.querySelectorAll(BLOCK));
-    return { block: b, i: all.indexOf(b), from: from, to: to, shown: split(b.textContent).slice(from, to + 1).join(' ') };
+    return { block: b, i: all.indexOf(b), from: from, to: to, shown: split(textOf(b)).slice(from, to + 1).join(' ') };
   }
 
   var cur = null, timer = null;
@@ -60,13 +68,16 @@
   }
   document.addEventListener('selectionchange', function () { clearTimeout(timer); timer = setTimeout(place, 250); });
 
+  // the same words on the Devanagari page (its parasavarṇa copy when that is shown)
+  var ps = function () { return document.documentElement.classList.contains('ps'); };
   function devanagari(c) {
-    if (TT.code === 'dv') return Promise.resolve(c.block.textContent);
-    var url = location.pathname.replace('/' + TT.code + '/', '/dv/');
+    if (TT.code === 'dv') return Promise.resolve(textOf(c.block));
+    var url = location.pathname.replace('/' + TT.code + '/', '/dv/') + (ps() ? 'ps.html' : '');
+    var hidden = HIDDEN();
     return fetch(url).then(function (r) { return r.text(); }).then(function (html) {
-      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var doc = new DOMParser().parseFromString(ps() ? '<div class="txt">' + html + '</div>' : html, 'text/html');
       var b = doc.querySelectorAll(BLOCK)[c.i];
-      return b ? b.textContent : '';
+      return b ? textOf(b, hidden) : '';
     }).catch(function () { return ''; });
   }
 
@@ -98,6 +109,8 @@
         '**Where:** ' + name + (at.ref ? ' · ' + at.ref : '') + ' — ' + page,
         '**Source:** [' + main.dataset.tex + '](' + SRC + main.dataset.tex + ') (seen on the Taittirīya site)',
         '**Script:** ' + TT.code + (TT.code !== 'dv' ? ' (selected as: ' + c.shown + ')' : ''),
+        (ps() || document.documentElement.classList.contains('pp') ? '**Shown with:** ' + [ps() ? 'parasavarṇa at anusvāra junctions' : '',
+          document.documentElement.classList.contains('pp') ? 'pañcāśat ends in pada form' : ''].filter(Boolean).join(', ') + ' (not the source spelling)' : ''),
         '',
         '**Correction / comment:**',
         '',

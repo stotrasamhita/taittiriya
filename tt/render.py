@@ -1,7 +1,8 @@
 """HTML for every page, one tree per script."""
-import html, json, re
+import difflib, html, json, re
 from .lipi import to, SCRIPTS, ORDER, GR_AKSHARA
 from .corpus import GROUPS
+from .junction import parasavarna
 
 GF = 'https://fonts.googleapis.com/css2?family='
 UI_FONT = 'Hanken+Grotesk:wght@400;500;600;700'
@@ -63,6 +64,7 @@ class R:
         self.base, self.c = base, code
         self.has_tamil = has_tamil
         self.lipis = base + 'about/lipis/'
+        self.jn = False          # anusvāra junctions in the parasavarṇa form (tt/junction.py)
 
     def t(self, dev):
         return e(to(self.c, dev))
@@ -127,7 +129,9 @@ class R:
                 '<link rel="manifest" href="%smanifest.webmanifest"><meta name="theme-color" content="#4B1D52">'
                 '<link rel="apple-touch-icon" href="%sstatic/icons/apple-touch-icon.png">'
                 '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taittirīya">'
-                '<script>window.TT={base:%s,code:%s,tamil:%s,ui:%s};try{var s=localStorage.getItem("tt-prefs");if(s)document.documentElement.dataset.prefs=s}catch(e){}</script>'
+                '<script>window.TT={base:%s,code:%s,tamil:%s,ui:%s};try{var s=localStorage.getItem("tt-prefs"),d=document.documentElement;if(s){d.dataset.prefs=s;var p=JSON.parse(s);'
+                'if(p.theme)d.dataset.theme=p.theme;if(p.size)d.style.setProperty("--fs",p.size+"px");'
+                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps")}}catch(e){}</script>'
                 '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
                              GF, fams, selfhost, alts, self.base, self.base, self.base, self.base,
                              json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false',
@@ -140,10 +144,24 @@ class R:
         return ('<a class="skip" href="#main">Skip to the text</a>'
                 '<header class="mast"><div class="wrap">'
                 '<a class="brand" href="%s"><span class="d s-text">%s</span><span class="l">Taittirīya</span></a>'
-                '<nav class="nav" aria-label="Sections">%s<a href="%s">Search</a></nav>'
+                '<nav class="nav" aria-label="Sections">%s</nav>'
                 '<button class="install" id="install" hidden>Install app</button>'
                 '<label class="pick"><span class="vh">Script</span><select id="script" data-notr>%s</select></label>'
-                '</div></header>' % (self.url(), self.t('तैत्तिरीयम्'), nav, self.url('search'), opts))
+                '<nav class="tabs" aria-label="App">%s</nav>'
+                '</div></header>' % (self.url(), self.t('तैत्तिरीयम्'), nav, opts, self.tabs(on)))
+
+    TABS = [('', 'Read', '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>'),
+            ('search', 'Search', '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+            ('settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+            ('about', 'About', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')]
+
+    def tabs(self, on):
+        """The app's tabs: the text (home and every reading page), search, settings, about."""
+        here = on if on in ('search', 'settings', 'about') else ''
+        return ''.join('<a href="%s"%s><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" '
+                       'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>'
+                       '<span>%s</span></a>' % (self.url(p), ' class="on" aria-current="page"' if p == here else '', svg, lab)
+                       for p, lab, svg in self.TABS)
 
     def foot(self, src=''):
         links = [(REPO + ('/blob/master/' + src if src else ''), 'मूलम्'), (self.base + 'lipi/', 'लिपयः स्वराश्च'),
@@ -173,12 +191,15 @@ class R:
                 '<label class="tog">%s <input type="range" id="o-size" min="16" max="34" value="21" aria-label="Text size"></label>'
                 '<form class="goto" role="search"><label class="vh" for="goto">Go to a reference</label>'
                 '<input id="goto" placeholder="%s" autocomplete="off" inputmode="decimal"><button aria-label="Go">→</button></form>'
-                '</div>') % (self.t('स्वराः'), self.t('पङ्क्तिशः'), self.t('अक्षरमानम्'), self.t(ph))
+                '<a class="more" href="%s" title="Settings" aria-label="All settings">⚙</a>'
+                '</div>') % (self.t('स्वराः'), self.t('पङ्क्तिशः'), self.t('अक्षरमानम्'), self.t(ph), self.url('settings'))
 
     # --- text ---
     def runs(self, line):
         out = []
         for tag, txt in line:
+            if self.jn:
+                txt = parasavarna(txt)
             # Latin text (stage directions such as "(touch right cheek…)") in the UI face
             t = ''.join('<span class="en">%s</span>' % e(part) if LATIN.fullmatch(part) else self.t_text(part)
                         for part in LATIN_SPLIT.split(txt) if part)
@@ -187,10 +208,40 @@ class R:
             out.append(t)
         return '<span class="l">%s</span>' % ''.join(out)
 
+    def pe_line(self, line, start, end):
+        """A line at the edge of a pañcāśat that ends mid-sentence: the words that differ
+        between the saṃhitā form and the pada form (tt/pancasat.py) in both, one shown
+        (.pe-s / .pe-p, chosen in the settings)."""
+        if any(tag for tag, _ in line):
+            return self.runs(line)
+        s = ''.join(t for _, t in line)
+        p = s
+        if start and p.startswith(start[0]):
+            p = start[1] + p[len(start[0]):]
+        if end:
+            m = re.search(re.escape(end[0]) + r'(\s*)$', p)
+            if m:
+                p = p[:m.start()] + end[1] + m.group(1)
+        if p == s:
+            return self.runs(line)
+        if self.jn:
+            s, p = parasavarna(s), parasavarna(p)
+        us, up = s.split(' '), p.split(' ')
+        out = []
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, us, up, autojunk=False).get_opcodes():
+            if op == 'equal':
+                out.append(self.t_text(' '.join(us[i1:i2])))
+            else:
+                out.append('<span class="pe-s">%s</span><span class="pe-p">%s</span>' % (
+                    self.t_text(' '.join(us[i1:i2])), self.t_text(' '.join(up[j1:j2]))))
+        return '<span class="l">%s</span>' % ' '.join(out)
+
     def item(self, it):
         k = it['k']
         if k == 'p':
-            lines = ' '.join(self.runs(l) for l in it['lines'])
+            pe, last = it.get('pe') or {}, len(it['lines']) - 1
+            lines = ' '.join(self.pe_line(l, pe.get('start') if i == 0 else None, pe.get('end') if i == last else None)
+                             if pe and (i == 0 or i == last) else self.runs(l) for i, l in enumerate(it['lines']))
             ref = it.get('ref')
             num, cls = '', 'pan nn'
             if it.get('num') or ref:
@@ -238,14 +289,8 @@ class R:
                 return ' '.join(words[:k])
         return ''
 
-    def text_page(self, page, crumbs, src):
-        anus = page.anuvakas()
-        numbered = [a for a in anus if a.get('n')]
-        toc = ''
-        if len(numbered) > 1:
-            toc = ('<details class="toc" open><summary class="s-text">%s</summary><ol>%s</ol></details>' % (
-                self.t('अनुवाकाः %s' % to_deva(len(numbered))), ''.join('<li><a href="#a%d"><span class="tn">%d</span> <span class="tw">%s</span></a></li>'
-                                      % (a['n'], a['n'], self.t(self.first_words(a))) for a in numbered)))
+    def blocks(self, page):
+        """The running text of a page (the inside of .txt)."""
         blocks = ''
         for b in page.blocks:
             if b['k'] == 'anu':
@@ -254,6 +299,17 @@ class R:
                 blocks += '<h2 class="sh">%s</h2>' % self.t(b['t'])
             elif b['k'] == 'pend':
                 blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(l) for l in b['lines'])
+        return blocks
+
+    def text_page(self, page, crumbs, src):
+        anus = page.anuvakas()
+        numbered = [a for a in anus if a.get('n')]
+        toc = ''
+        if len(numbered) > 1:
+            toc = ('<details class="toc" open><summary class="s-text">%s</summary><ol>%s</ol></details>' % (
+                self.t('अनुवाकाः %s' % to_deva(len(numbered))), ''.join('<li><a href="#a%d"><span class="tn">%d</span> <span class="tw">%s</span></a></li>'
+                                      % (a['n'], a['n'], self.t(self.first_words(a))) for a in numbered)))
+        blocks = self.blocks(page)
         lab = lambda q: self.t(sk_ref(q) if q.section == 'suktani' else '%s · %s' % (sk_ref(q), q.title))
         nav = '<nav class="pn" aria-label="Previous and next">%s%s</nav>' % (
             ('<a class="prev s-text" href="%s"><small>←</small>%s</a>' % (self.url(page.prev.path), lab(page.prev))) if page.prev else '<span></span>',
@@ -267,7 +323,7 @@ class R:
         pdfs.append(('देवनागरी', page.pdf))
         body = ('<div class="wrap layout"><aside class="rail">%s</aside><article class="col">'
                 '<div class="crumbs s-text">%s</div><h1 class="s-text">%s</h1>%s%s%s'
-                '<div class="txt s-text">%s</div>%s'
+                '<div class="txt s-text" data-ps="ps.html">%s</div>%s'
                 '<p class="pdf s-text">%s</p></article></div>') % (
             toc, crumbs, self.t(page.title), ('<p class="sub s-text">%s</p>' % self.t(page.sub)) if page.sub else '',
             cite, self.tools(sec=page.section), blocks, nav,

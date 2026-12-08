@@ -251,3 +251,58 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .report { position: absolute; z-index: 30; font: 600 14px var(--f-text); padding: 6px 14px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--brand); color: var(--on-brand); box-shadow: 0 2px 10px rgba(0,0,0,.18); cursor: pointer; }
 .report[hidden] { display: none; }
+
+/* pañcāśat ends: saṃhitā form (.pe-s) or pada form (.pe-p), Settings */
+.pe-p { display: none; }
+.pp .pe-s { display: none; }
+.pp .pe-p { display: inline; }
+
+/* the app's tabs: in the masthead on wide screens, a bar at the bottom on phones */
+.tabs { display: flex; gap: 2px; order: 9; }
+.tabs a { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; color: var(--on-brand-2); text-decoration: none; font-weight: 500; font-size: 14px; }
+.tabs a.on, .tabs a:hover { color: var(--on-brand); background: rgba(255,255,255,.1); }
+.tabs a:first-child { display: none; }
+@media (max-width: 760px) {
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; justify-content: space-around; gap: 0;
+    background: var(--brand); border-top: 1px solid rgba(255,255,255,.12); padding: 4px 4px max(4px, env(safe-area-inset-bottom, 0px)); }
+  .tabs a, .tabs a:first-child { display: flex; flex-direction: column; gap: 2px; font-size: 11px; padding: 4px 12px; border-radius: 10px; min-width: 64px; }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .report { z-index: 30; }
+}
+@media print { .tabs { display: none; } }
+.bar .more { text-decoration: none; font-size: 18px; color: var(--muted); padding: 0 4px; }
+.bar .more:hover { color: var(--accent); }
+
+/* Settings and About */
+.settings h1, .about h1 { font-family: var(--f-ui); color: var(--head); margin: 0 0 4px; }
+.settings .lede, .about .lede { color: var(--muted); margin-top: 0; }
+.srow { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 8px 28px; padding: 18px 0; border-top: 1px solid var(--line); }
+.srow h2 { font-size: 15px; margin: 0 0 4px; color: var(--ink); }
+.srow .sl p { margin: 0; font-size: 13px; color: var(--muted); }
+.srow > .sample, .srow > p.sample { grid-column: 2; margin: 0; font-size: var(--fs); line-height: var(--lh); }
+@media (max-width: 640px) { .srow { grid-template-columns: minmax(0, 1fr); } .srow > .sample, .srow > p.sample { grid-column: 1; } }
+.settings .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings .chip.on { border-color: var(--accent); background: var(--soft); color: var(--head); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 6px 16px; font-weight: 500; }
+.seg input:checked + span { background: var(--accent); color: #fff; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.srow input[type=range] { width: min(100%, 320px); accent-color: var(--accent); }
+.togs { display: flex; flex-direction: column; gap: 10px; }
+.tog.big { font-size: 15px; color: var(--ink); gap: 10px; }
+.tog.big input { width: 18px; height: 18px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: baseline; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.opt input { accent-color: var(--accent); }
+.opt .ot { font-size: 14px; }
+.opt .ox { grid-column: 2; font-size: 1.25em; line-height: 2.1; color: var(--head); overflow-wrap: anywhere; }
+.settings .offline { margin: 0; }
+.install.inline { margin: 8px 0 0; background: var(--accent); color: #fff; }
+.reset { margin-top: 28px; }
+.reset button { font: 500 13px var(--f-ui); border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.about h2 { font-size: 17px; color: var(--head); margin: 26px 0 6px; }
+.about p, .about li { line-height: 1.7; }

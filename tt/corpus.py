@@ -1,5 +1,5 @@
 """The catalogue of the site and the page model built from the TeX events."""
-import os, re
+import sys, os, re
 from .tex import scan, deva_to_int
 
 PDF = 'https://github.com/stotrasamhita/vedamantra-book/raw/master/'
@@ -277,6 +277,13 @@ def load(src):
                   pdf=PDF + 'kandas-kindle-pdf/TaittiriyaSamhita-%d-%d.pdf' % (kanda, p))
         pg.tex = 'kandas/TaittiriyaSamhita-Kandas.tex'
         S['samhita'].append(build_page(pg, evs, True))
+    # the pada form of pañcāśat ends that fall mid-sentence (a display option)
+    try:
+        from .pancasat import pada_forms
+        stats, left = pada_forms(src, S['samhita'])
+        print('pañcāśat ends: %d in pada form, %d left in saṃhitā form' % (stats['done'], stats['left']), file=sys.stderr)
+    except Exception as ex:     # the pada tools changed: build without the option
+        print('pañcāśat ends: not computed (%r)' % ex, file=sys.stderr)
 
     ashtaka = 0; prev_chapt = None
     for chapt, sect, evs in split(ev('ashtakas/TaittiriyaBrahmanam-Ashtakams.tex'), 'sect'):

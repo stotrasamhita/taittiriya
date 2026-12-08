@@ -43,5 +43,9 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
 - Grantha: the centring hack (README) to be checked against print by the editor.
 - Corrections reported from the site arrive as issues labelled `correction` in vedamantra-book
   (`static/js/report.js`); a display problem among them belongs here.
+- Settings (2026-12-08): pañcāśat ends in pada form (`tt/pancasat.py`, 1459 of 1517 mid-sentence ends; the
+  58 left need the pada tools to align them) and anusvāra junctions in parasavarṇa (`tt/junction.py`). Both
+  are display options; the source spelling stays the default. The build needs vedamantra-book's `pada/` and
+  `kandas-pada/` (in the workflow's sparse checkout).
 - अभ्यासः Phase 1 done (2026-12-05). Later phases, not started: spaced repetition and progress; कुत्र (where),
   anuvāka-summary questions, teacher links; ordering and svara drills.
