@@ -306,3 +306,26 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .reset button { font: 500 13px var(--f-ui); border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .about h2 { font-size: 17px; color: var(--head); margin: 26px 0 6px; }
 .about p, .about li { line-height: 1.7; }
+
+/* the pada pāṭha under a pañcāśat (pada.html, reader.js): all of them, or one opened by its पद button */
+.pada { display: none; grid-column: 2; margin: 10px 0 4px; padding: 10px 16px 12px; border-left: 3px solid var(--gold);
+  background: var(--soft); border-radius: 0 12px 12px 0; font-size: .86em; line-height: calc(var(--lh) * .95); }
+.pdv .pada, .pan.po .pada { display: block; }
+.pada .vk { display: block; }
+.flow .pada .vk { display: inline; } .flow .pada .vk + .vk::before { content: " "; }
+.pada .pw { border-radius: 6px; padding: 0 1px; }
+.pada .pw:hover { background: var(--soft-line); }
+.pada .pd { color: var(--gold); margin: 0 .45em; opacity: .75; }
+.pada .pv { color: var(--gold); margin-left: .4em; }
+.pada .av { color: var(--accent); font-weight: 600; }
+.nonum .pada { grid-column: 1; }
+/* padas only: the saṃhitā text gives way */
+.pdo .pan[id] > p { display: none; }
+.pdo .pada { display: block; margin-top: 0; background: none; border-left: 0; padding: 0; font-size: 1em; line-height: var(--lh); }
+.pdo .pan { margin-bottom: 10px; }
+.pb { display: block; margin: 4px 0 0 auto; font: 600 12px/1 var(--f-text); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted); cursor: pointer; }
+.pb:hover, .pan.po .pb { color: var(--accent); border-color: var(--accent); }
+.pdv .pb, .nonum .pb { display: none; }
+.opt .pex { font-size: .86em; color: var(--muted); }
+@media (max-width: 640px) { .pada { grid-column: 1 / -1; padding-inline: 12px; } }

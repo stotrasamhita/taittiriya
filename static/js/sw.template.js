@@ -36,7 +36,7 @@ self.addEventListener('fetch', ev => {
     ev.respondWith(cacheFirst(req, FONTS)); return;
   }
   if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/ps.html') || url.pathname.includes('/pagefind/')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/ps.html') || url.pathname.endsWith('/pada.html') || url.pathname.includes('/pagefind/')) {
     ev.respondWith(networkFirst(req)); return;
   }
   ev.respondWith(cacheFirst(req, STATIC));

@@ -45,6 +45,7 @@
           var b = ev.target.closest('button'); if (!b) return;
           var sec = byKey[b.dataset.k], urls = [data.home].concat(sec.urls);
           if (prefs.anus === 'p') urls = urls.concat(sec.urls.map(function (u) { return u + 'ps.html'; }));
+          if (prefs.pada) urls = urls.concat(sec.urls.filter(function (u) { return /\/samhita\/\d/.test(u); }).map(function (u) { return u + 'pada.html'; }));
           navigator.serviceWorker.ready.then(function (reg) {
             var ch = new MessageChannel();
             ch.port1.onmessage = function (m) {
@@ -128,7 +129,54 @@
       if (!r.ok) throw r; return r.text();
     }).then(function (html) { if (psOn) put(html); }).catch(function () { psOn = false; doc.classList.remove('ps'); });
   }
+  // the pada pāṭha (pada.html beside a Saṃhitā page): under each pañcāśat, all or one by one
+  var padaHtml = null, padaWait = null;
+  function padaLoad() {
+    if (!txt || !txt.dataset.pada) return Promise.reject();
+    if (padaHtml !== null) return Promise.resolve(padaHtml);
+    if (!padaWait) padaWait = fetch(location.pathname.replace(/[^/]*$/, '') + txt.dataset.pada).then(function (r) {
+      if (!r.ok) throw r; return r.text(); }).then(function (h) { padaHtml = h; return h; });
+    return padaWait;
+  }
+  function padaPut(only) {   // put the padas in place: every pañcāśat, or the one given
+    return padaLoad().then(function (h) {
+      var box = document.createElement('div'); box.innerHTML = h;
+      var n = 0;
+      box.querySelectorAll('.pada').forEach(function (d) {
+        var pan = document.getElementById(d.dataset.r);
+        if (!pan || pan.querySelector('.pada') || (only && pan !== only)) return;
+        if (prefs.svara === false) d.innerHTML = d.innerHTML.replace(MARKS, '');
+        pan.appendChild(d); n++;
+      });
+      if (n && window.ttPlaceGrantha) window.ttPlaceGrantha();
+    });
+  }
+  function padaButtons() {
+    if (!txt || !txt.dataset.pada) return;
+    txt.querySelectorAll('.pan[id] > .n').forEach(function (n) {
+      if (n.querySelector('.pb')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pb s-text'; b.textContent = (TT.ui && TT.ui.pada) || 'पद';
+      b.setAttribute('aria-label', 'Show the padas of this pañcāśat'); b.setAttribute('aria-expanded', 'false');
+      n.appendChild(b);
+    });
+  }
+  if (txt && txt.dataset.pada) {
+    txt.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.pb'); if (!b) return;
+      var pan = b.closest('.pan'), open = !pan.classList.contains('po');
+      pan.classList.toggle('po', open); b.setAttribute('aria-expanded', open);
+      if (open) padaPut(pan).catch(function () {});
+    });
+    document.addEventListener('tt-text', function () {   // the text was swapped: buttons and padas again
+      padaButtons();
+      if (prefs.pada) padaPut().catch(function () {});
+      else txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
+    });
+    padaButtons();
+  }
   function apply() {
+    if (txt) txt.querySelectorAll('.pada').forEach(function (d) { d.remove(); });   // put back below, svaras as chosen
     document.body.classList.toggle('nonum', prefs.num === false);
     document.body.classList.toggle('flow', prefs.lines === false);
     if (prefs.size) doc.style.setProperty('--fs', prefs.size + 'px'); else doc.style.removeProperty('--fs');
@@ -140,25 +188,35 @@
     svaras(prefs.svara !== false);
     document.body.classList.toggle('nosv', prefs.svara === false);
     junctions(prefs.anus === 'p');
+    doc.classList.toggle('pdv', !!prefs.pada);
+    doc.classList.toggle('pdo', prefs.pada === 'o');
+    if (txt && txt.dataset.pada) {
+      if (prefs.pada) padaPut().catch(function () {});
+      else txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
+    }
   }
   function save() { set('tt-prefs', JSON.stringify(prefs)); apply(); }
   // controls: the bar over the text (ids) and the settings page (data-k)
   function bind(el, key) {
     if (!el) return;
-    if (el.type === 'checkbox') {
+    if (el.type === 'checkbox' && key === 'pada') {
+      el.checked = !!prefs.pada;
+      el.addEventListener('change', function () { if (el.checked) prefs.pada = 'b'; else delete prefs.pada; save(); });
+    } else if (el.type === 'checkbox') {
       el.checked = prefs[key] !== false;
       el.addEventListener('change', function () { prefs[key] = el.checked; save(); });
     } else if (el.type === 'range') {
       if (prefs[key]) el.value = prefs[key];
       el.addEventListener('input', function () { prefs[key] = +el.value; save(); });
     } else if (el.type === 'radio') {
-      var dflt = { theme: '', pe: 's', anus: 'a' }[key];
+      var dflt = { theme: '', pe: 's', anus: 'a', pada: '' }[key];
       el.checked = (prefs[key] === undefined ? dflt : prefs[key]) === el.value;
       el.addEventListener('change', function () { if (el.checked) { if (el.value === dflt) delete prefs[key]; else prefs[key] = el.value; save(); } });
     }
   }
   bind(document.getElementById('o-svara'), 'svara'); bind(document.getElementById('o-num'), 'num');
   bind(document.getElementById('o-lines'), 'lines'); bind(document.getElementById('o-size'), 'size');
+  bind(document.getElementById('o-pada'), 'pada');
   document.querySelectorAll('[data-k]').forEach(function (box) {
     var key = box.dataset.k;
     if (box.tagName === 'INPUT') bind(box, key);

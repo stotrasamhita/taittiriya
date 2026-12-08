@@ -239,6 +239,12 @@ def settings_page(r, S):
                               ('p', 'Pada form: the last word in pause, the next pañcāśat begins with its word whole', T(pad))]),
                   'The Saṃhitā is divided every fifty words, often mid-sentence. Books print the break both ways. '
                   'The pada form is worked out from the pada pāṭha; where it cannot be, the saṃhitā form stays.')
+            + row('Pada pāṭha of the Saṃhitā',
+                  pick('pada', [('', 'Saṃhitā only', T('इ॒षे त्वो॒र्जे त्वा॑')),
+                                ('b', 'Each pañcāśat with its padas beneath', T('इ॒षे त्वो॒र्जे त्वा॑') + '<br><span class="pex">%s</span>' % T('इ॒षे । त्वा॒ । ऊ॒र्जे । त्वा॒ ॥')),
+                                ('o', 'Padas only', '<span class="pex">%s</span>' % T('इ॒षे । त्वा॒ । ऊ॒र्जे । त्वा॒ ॥'))]),
+                  'Any one pañcāśat can also be opened on its own: tap पद beside its number. '
+                  'Compound members are parted by ऽ, as in printed pada pāṭhas.')
             + row('Anusvāra between words',
                   pick('anus', [('a', 'Anusvāra, the words apart (as in the source)', T(jx)),
                                 ('p', 'The nasal of the next letter, the words joined; anunāsika before य ल व', T(parasavarna(jx)))]),
@@ -437,6 +443,10 @@ def main():
         shutil.rmtree(a.out)
     shutil.copytree(os.path.join(HERE, 'static'), os.path.join(a.out, 'static'))
     shutil.copy(os.path.join(HERE, 'static', 'favicon.png'), os.path.join(a.out, 'favicon.png'))
+    from tt import pada as padamod
+    padas = padamod.load(a.src)
+    for p in S['samhita']:
+        p.has_pada = bool(padas)
     ta_paths = set(TA_PATHS) | {p.path for p in S['mantra'] if p.tamil}
     has_tamil = lambda path: path.strip('/') in ta_paths
     n = 0
@@ -461,6 +471,8 @@ def main():
                 r.jn = True
                 write(a.out, '%s/%s/ps.html' % (code, p.path), r.blocks(p))
                 r.jn = False
+                if getattr(p, 'has_pada', False) and code != 'ta':
+                    write(a.out, '%s/%s/pada.html' % (code, p.path), r.pada_blocks(p, padas))
     ab_index = abhyasa.write_all(S, a.out, a.base, [c for c in a.scripts.split(',') if c != 'ta'])
     for code in a.scripts.split(','):
         if code == 'ta':

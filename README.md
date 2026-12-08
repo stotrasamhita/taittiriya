@@ -74,6 +74,11 @@ dark), text size, svaras, numbers, line by line, and two ways of writing the tex
 - **Anusvāra between words** (`anus`): as in the .tex, or parasavarṇa. Every text page has a copy of its text
   in that form beside it (`ps.html`), which reader.js swaps in.
 
+- **Pada pāṭha of the Saṃhitā** (`pada`): off, each pañcāśat with its padas beneath, or the padas alone. Any
+  one pañcāśat opens on its own with the पद button by its number. The padas come from the pada TSV
+  (`tt/pada.py`), a vākya per line, words parted by ।, compound members by ऽ; each Saṃhitā page has them
+  beside it in `pada.html`, which reader.js fetches when first wanted.
+
 The tabs (Read, Search, Settings, About) sit in the masthead on wide screens and at the foot on phones.
 A correction reported while either option is on says so in the issue.
 

@@ -25,7 +25,7 @@ SEC_SK = {'samhita': 'संहिता', 'brahmanam': 'ब्राह्म�
 CITE_SK = {'TS': 'तैत्तिरीयसंहिता', 'TB': 'तैत्तिरीयब्राह्मणम्', 'TA': 'तैत्तिरीयारण्यकम्'}
 # strings the reader script shows (offline saving), given per page in its script
 UI = {'offline': 'अन्तर्जालं विना पठनाय', 'pages': 'पुटानि', 'saving': 'रक्ष्यते', 'saved': 'रक्षितानि',
-      'failed': 'न रक्षितानि', 'all': 'सर्वम्', 'report': 'शोधनं सूचय'}
+      'failed': 'न रक्षितानि', 'all': 'सर्वम्', 'report': 'शोधनं सूचय', 'pada': 'पद'}
 
 
 def sk_ref(page):
@@ -131,7 +131,7 @@ class R:
                 '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taittirīya">'
                 '<script>window.TT={base:%s,code:%s,tamil:%s,ui:%s};try{var s=localStorage.getItem("tt-prefs"),d=document.documentElement;if(s){d.dataset.prefs=s;var p=JSON.parse(s);'
                 'if(p.theme)d.dataset.theme=p.theme;if(p.size)d.style.setProperty("--fs",p.size+"px");'
-                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps")}}catch(e){}</script>'
+                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps");if(p.pada)d.classList.add("pdv");if(p.pada==="o")d.classList.add("pdo")}}catch(e){}</script>'
                 '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
                              GF, fams, selfhost, alts, self.base, self.base, self.base, self.base,
                              json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false',
@@ -182,12 +182,13 @@ class R:
                     '<a href="%s">ஏன்?</a></div></div>' % (self.url('', 'tg'), self.lipis))
         return ''
 
-    def tools(self, numbers=True, sec=''):
+    def tools(self, numbers=True, sec='', pada=False):
         ph = '१०.१' if sec in ('aranyakam', 'kathakam') else '१.२.३'
         return ('<div class="bar" role="group" aria-label="Reading options">'
                 '<label class="tog"><input type="checkbox" id="o-svara" checked> %s</label>'
                 + ('<label class="tog"><input type="checkbox" id="o-num" checked> %s</label>' % self.t('सङ्ख्याः') if numbers else '') +
                 '<label class="tog"><input type="checkbox" id="o-lines" checked> %s</label>'
+                + ('<label class="tog"><input type="checkbox" id="o-pada"> %s</label>' % self.t('पदपाठः') if pada else '') +
                 '<label class="tog">%s <input type="range" id="o-size" min="16" max="34" value="21" aria-label="Text size"></label>'
                 '<form class="goto" role="search"><label class="vh" for="goto">Go to a reference</label>'
                 '<input id="goto" placeholder="%s" autocomplete="off" inputmode="decimal"><button aria-label="Go">→</button></form>'
@@ -301,6 +302,31 @@ class R:
                 blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(l) for l in b['lines'])
         return blocks
 
+    def pada_blocks(self, page, padas):
+        """The pada pāṭha of a Saṃhitā page (pada.html beside it; reader.js puts each
+        pañcāśat's under its saṃhitā text). A vākya per line, words parted by ।, the
+        members of a compound by ऽ, the end of a ṛk or sentence by ॥."""
+        out = []
+        for b in page.blocks:
+            if b['k'] != 'anu':
+                continue
+            for it in b['items']:
+                ref = it.get('ref')
+                if it['k'] != 'p' or not ref or ref not in padas:
+                    continue
+                lines = []
+                for vk in padas[ref]:
+                    words, end = [], ''
+                    for tok in vk:
+                        if tok == '||':
+                            end = '<span class="pv">॥</span>'
+                            continue
+                        w = '<span class="av">ऽ</span>'.join(self.t_text(p) for p in tok.split('-'))
+                        words.append('<span class="pw%s">%s</span>' % (' cp' if '-' in tok or ' ' in tok else '', w))
+                    lines.append('<span class="vk">%s%s</span>' % ('<span class="pd">।</span>'.join(words), end))
+                out.append('<div class="pada s-text" data-r="r%s" lang="sa">%s</div>' % (ref.replace('.', '-'), ''.join(lines)))
+        return ''.join(out)
+
     def text_page(self, page, crumbs, src):
         anus = page.anuvakas()
         numbered = [a for a in anus if a.get('n')]
@@ -323,10 +349,11 @@ class R:
         pdfs.append(('देवनागरी', page.pdf))
         body = ('<div class="wrap layout"><aside class="rail">%s</aside><article class="col">'
                 '<div class="crumbs s-text">%s</div><h1 class="s-text">%s</h1>%s%s%s'
-                '<div class="txt s-text" data-ps="ps.html">%s</div>%s'
+                '<div class="txt s-text" data-ps="ps.html"%s>%s</div>%s'
                 '<p class="pdf s-text">%s</p></article></div>') % (
             toc, crumbs, self.t(page.title), ('<p class="sub s-text">%s</p>' % self.t(page.sub)) if page.sub else '',
-            cite, self.tools(sec=page.section), blocks, nav,
+            cite, self.tools(sec=page.section, pada=getattr(page, 'has_pada', False)),
+            ' data-pada="pada.html"' if getattr(page, 'has_pada', False) else '', blocks, nav,
             # the one English line besides the navigation bar (the editor's choice); देवनागरी stays in Devanagari
             'PDF: ' + ' · '.join('<a href="%s"%s>%s</a>' % (u, ' class="dv-name"' if l == 'देवनागरी' else '', e(l)) for l, u in pdfs))
         return self.page('%s · %s' % (to(self.c, page.title), page.en), page.path, body,
