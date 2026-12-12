@@ -244,13 +244,11 @@ class R:
             lines = ' '.join(self.pe_line(l, pe.get('start') if i == 0 else None, pe.get('end') if i == last else None)
                              if pe and (i == 0 or i == last) else self.runs(l) for i, l in enumerate(it['lines']))
             ref = it.get('ref')
-            num, cls = '', 'pan nn'
-            if it.get('num') or ref:
-                cls = 'pan'
-                num = '<div class="n">%s%s</div>' % (it['num'] or '', '<small>%s</small>' % ref if ref else '')
+            num, cls = '', 'pan nn'      # the text at full width: no margin column
             rid = ' id="r%s"' % ref.replace('.', '-') if ref else ''
             # the pañcāśat's number at its end, as in print: …पा॒हि॥ (१)
-            end = '<span class="pnum" aria-hidden="true">%s</span>' % self.t('(%s)' % to_deva(it['num'])) if it.get('num') else ''
+            end = ('<span class="pnum" aria-hidden="true"%s>%s</span>' % (' title="%s"' % ref if ref else '', self.t('(%s)' % to_deva(it['num'])))
+                   if it.get('num') else '')
             if end and lines.endswith('</span>'):        # inside the last line, so it stays on it
                 lines, end = lines[:-7] + end + '</span>', ''
             return '<div class="%s"%s>%s<p>%s%s</p></div>' % (cls, rid, num, lines, end)

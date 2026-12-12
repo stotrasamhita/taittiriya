@@ -153,12 +153,14 @@
   }
   function padaButtons() {
     if (!txt || !txt.dataset.pada) return;
-    txt.querySelectorAll('.pan[id] > .n').forEach(function (n) {
-      if (n.querySelector('.pb')) return;
+    // the पद button goes after the pañcāśat's number, at the end of its text
+    txt.querySelectorAll('.pan[id]').forEach(function (pan) {
+      if (pan.querySelector('.pb')) return;
+      var at = pan.querySelector('.pnum'); if (!at) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pb s-text'; b.textContent = (TT.ui && TT.ui.pada) || 'पद';
       b.setAttribute('aria-label', 'Show the padas of this pañcāśat'); b.setAttribute('aria-expanded', 'false');
-      n.appendChild(b);
+      at.after(b);
     });
   }
   if (txt && txt.dataset.pada) {
