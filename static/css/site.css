@@ -329,3 +329,7 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .pdv .pb, .nonum .pb { display: none; }
 .opt .pex { font-size: .86em; color: var(--muted); }
 @media (max-width: 640px) { .pada { grid-column: 1 / -1; padding-inline: 12px; } }
+
+/* the pañcāśat number at the end of its text */
+.pnum { font-family: var(--f-text); color: var(--gold); font-size: .78em; margin-left: .35em; white-space: nowrap; }
+.nonum .pnum, .pdo .pnum { display: none; }

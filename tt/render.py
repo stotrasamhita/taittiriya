@@ -249,7 +249,11 @@ class R:
                 cls = 'pan'
                 num = '<div class="n">%s%s</div>' % (it['num'] or '', '<small>%s</small>' % ref if ref else '')
             rid = ' id="r%s"' % ref.replace('.', '-') if ref else ''
-            return '<div class="%s"%s>%s<p>%s</p></div>' % (cls, rid, num, lines)
+            # the pañcāśat's number at its end, as in print: …पा॒हि॥ (१)
+            end = '<span class="pnum" aria-hidden="true">%s</span>' % self.t('(%s)' % to_deva(it['num'])) if it.get('num') else ''
+            if end and lines.endswith('</span>'):        # inside the last line, so it stays on it
+                lines, end = lines[:-7] + end + '</span>', ''
+            return '<div class="%s"%s>%s<p>%s%s</p></div>' % (cls, rid, num, lines, end)
         if k == 'verse':
             return '<p class="verse">%s</p>' % ' '.join(self.runs(l) for l in it['lines'])
         if k == 'h':

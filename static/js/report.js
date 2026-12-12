@@ -26,7 +26,7 @@
   var HIDDEN = function () { return document.documentElement.classList.contains('pp') ? '.pe-s' : '.pe-p'; };
   function shownText(frag, hidden) {
     var d = document.createElement('div'); d.appendChild(frag);
-    d.querySelectorAll(hidden || HIDDEN()).forEach(function (x) { x.remove(); });
+    d.querySelectorAll((hidden || HIDDEN()) + ', .pnum').forEach(function (x) { x.remove(); });
     return d.textContent;
   }
   function wordsUpTo(block, node, off) {
