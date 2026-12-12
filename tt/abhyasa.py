@@ -15,6 +15,7 @@ recur in other units, and makes the questions.
 """
 import json, os, re
 from .lipi import to, plain
+from .junction import join_consonants
 from .render import R, to_deva
 
 PUNCT = re.compile(r'[।॥\-–—\(\)\[\]०-९0-9,.;:!?]')
@@ -28,7 +29,7 @@ def match_form(tok):
 def unit_tokens(item):
     """Words of a paragraph; a word that is only punctuation (॥, a number)
     is joined to the word before it, so every word has a match form."""
-    words = ' '.join(''.join(t for _, t in l) for l in item['lines']).split()
+    words = join_consonants(' '.join(''.join(t for _, t in l) for l in item['lines'])).split()
     out = []
     for w in words:
         if not match_form(w) and out:

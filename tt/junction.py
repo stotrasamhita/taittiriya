@@ -34,3 +34,14 @@ def parasavarna(text):
             return marks + c + '्ँ'
         return m.group(0)
     return JUNCTION.sub(sub, text)
+
+
+# A word ending in a consonant (virāma, with any svaras after it) before a word beginning
+# with one is written joined in the saṃhitā (अतिष्ठ॒त्ते॑, यो᳚ऽस्मान्द्वेष्टि). The .tex sometimes
+# leaves a space there for TeX's line breaking (अतिष्ठ॒त् ते॑): the reading text closes it up,
+# always (the editor, 2026-12-12). A future setting could part every such junction instead.
+CONS_SPACE = re.compile('([क-ह]्[' + MARKS + ']*)[  ]+(?=[क-ह])')
+
+
+def join_consonants(text):
+    return CONS_SPACE.sub(r'\1', text)

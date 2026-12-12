@@ -2,7 +2,7 @@
 import difflib, html, json, re
 from .lipi import to, SCRIPTS, ORDER, GR_AKSHARA
 from .corpus import GROUPS
-from .junction import parasavarna
+from .junction import parasavarna, join_consonants
 
 GF = 'https://fonts.googleapis.com/css2?family='
 UI_FONT = 'Hanken+Grotesk:wght@400;500;600;700'
@@ -205,6 +205,7 @@ class R:
     def runs(self, line):
         out = []
         for tag, txt in line:
+            txt = join_consonants(txt)
             if self.jn:
                 txt = parasavarna(txt)
             # Latin text (stage directions such as "(touch right cheek…)") in the UI face
@@ -231,6 +232,7 @@ class R:
                 p = p[:m.start()] + end[1] + m.group(1)
         if p == s:
             return self.runs(line)
+        s, p = join_consonants(s), join_consonants(p)
         if self.jn:
             s, p = parasavarna(s), parasavarna(p)
         us, up = s.split(' '), p.split(' ')
@@ -285,7 +287,7 @@ class R:
                     '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
                     '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
                     '<span class="ok">✓</span></button></div>') % (n, e(ref), self.t('अनुवाकः %s' % to_deva(n)), n, e(ref), self.t('सम्बन्धः'))
-            summ = self.t(a['end']) if a.get('end') else ''
+            summ = self.t(join_consonants(a['end'])) if a.get('end') else ''
             # the number first, floated right, so a long summary never pushes it onto a line of its own
             end = '<div class="end"><span class="an">%s</span>%s</div>' % (
                 self.t('॥%s॥' % to_deva(n)), '<span class="sm">%s</span>' % summ if summ else '')
@@ -294,7 +296,7 @@ class R:
     def first_words(self, a, k=3):
         for it in a['items']:
             if it['k'] in ('p', 'verse') and it['lines']:
-                words = ''.join(t for _, t in it['lines'][0]).split()
+                words = join_consonants(''.join(t for _, t in it['lines'][0])).split()
                 return ' '.join(words[:k])
         return ''
 
@@ -307,7 +309,7 @@ class R:
             elif b['k'] == 'h':
                 blocks += '<h2 class="sh">%s</h2>' % self.t(b['t'])
             elif b['k'] == 'pend':
-                blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(l) for l in b['lines'])
+                blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(join_consonants(l)) for l in b['lines'])
         return blocks
 
     # the members of a compound: ऽ as in printed pada pāṭhas, or a hyphen (Settings, html.ph)

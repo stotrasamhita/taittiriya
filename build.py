@@ -7,6 +7,7 @@ import argparse, asyncio, json, os, re, shutil, sys, time
 from tt.corpus import load, GROUPS, ARANYAKA, VALLI, KATHAKA
 from tt.lipi import to, plain, SCRIPTS, ORDER
 from tt import abhyasa
+from tt.junction import join_consonants
 from tt.render import R, SECTIONS, e, to_deva, GR_PDF, SEC_SK, cite_sk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -353,7 +354,7 @@ def records(S, code, base):
                 continue
             for a in p.anuvakas():
                 lines = [''.join(t for _, t in l) for it in a['items'] if it['k'] in ('p', 'verse') for l in it['lines']]
-                txt = plain(to(code, ' '.join(lines)))
+                txt = plain(to(code, join_consonants(' '.join(lines))))
                 if code == 'ta':
                     txt = re.sub('[²³⁴]', '', txt)
                 if not txt.strip():
