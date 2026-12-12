@@ -36,7 +36,7 @@ has the layout and the svara rules per script. The editor is Karthik Raman.
 
 ## Open items (2026-11-29)
 
-- Brāhmaṇa pañcāśats are not numbered in the .tex (the margins show only references).
+- Brāhmaṇa pañcāśats carry no %K.P.A.N number of their own; their ॥n॥ ends come from the .tex text.
 - Āraṇyaka 8–9 (Brahmānanda, Bhṛgu Vallī) have no `\anuvakamend`; their `॥N॥\ip` ends are read as anuvāka
   ends (`ends_from_numbers` in `tt/corpus.py`). Adding `\anuvakamend` in the .tex would be cleaner.
 - The sūkta sources (`MANTRAS` in `tt/corpus.py`) are filled only where certain; the rest are blank.
