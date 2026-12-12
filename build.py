@@ -205,8 +205,8 @@ def pe_example(S):
 
 
 def settings_page(r, S):
-    """Settings: script, theme, text size, svaras, numbers, lines, and the two ways of
-    writing the text (pañcāśat ends, anusvāra junctions). Kept in localStorage tt-prefs
+    """Settings: script, theme, text size, svaras, numbers, lines, the two ways of
+    writing the text (pañcāśat ends, anusvāra junctions) and the pada pāṭha's compound mark. Kept in localStorage tt-prefs
     by reader.js; every reading page follows them."""
     from tt.junction import parasavarna
     T = r.t_text
@@ -239,12 +239,11 @@ def settings_page(r, S):
                               ('p', 'Pada form: the last word in pause, the next pañcāśat begins with its word whole', T(pad))]),
                   'The Saṃhitā is divided every fifty words, often mid-sentence. Books print the break both ways. '
                   'The pada form is worked out from the pada pāṭha; where it cannot be, the saṃhitā form stays.')
-            + row('Pada pāṭha of the Saṃhitā',
-                  pick('pada', [('', 'Saṃhitā only', T('इ॒षे त्वो॒र्जे त्वा॑')),
-                                ('b', 'Each pañcāśat with its padas beneath', T('इ॒षे त्वो॒र्जे त्वा॑') + '<br><span class="pex">%s</span>' % T('इ॒षे । त्वा॒ । ऊ॒र्जे । त्वा॒ ॥')),
-                                ('o', 'Padas only', '<span class="pex">%s</span>' % T('इ॒षे । त्वा॒ । ऊ॒र्जे । त्वा॒ ॥'))]),
-                  'Any one pañcāśat can also be opened on its own: tap पद beside its number. '
-                  'Compound members are parted by ऽ, as in printed pada pāṭhas.')
+            + row('Compound members in the pada pāṭha',
+                  pick('pj', [('', 'Avagraha, as in printed pada pāṭhas', T('दे॒वऽय॒ज्यायै॑')),
+                              ('h', 'Hyphen', T('दे॒व') + '-' + T('य॒ज्यायै॑'))]),
+                  'The pada pāṭha of each Saṃhitā page is on a page of its own: पदपाठः in the bar over the text. '
+                  'One pañcāśat\'s padas also open under it with the पद button at its end.')
             + row('Anusvāra between words',
                   pick('anus', [('a', 'Anusvāra, the words apart (as in the source)', T(jx)),
                                 ('p', 'The nasal of the next letter, the words joined; anunāsika before य ल व', T(parasavarna(jx)))]),
@@ -397,13 +396,16 @@ def app(out, base, codes):
             d = os.path.join(root, sec)
             if not os.path.isdir(d) or (code == 'ta' and sec != 'suktani'):
                 continue
-            urls, size = [], 0
+            got = {sec: ([], [0]), 'pada': ([], [0])}
             for dp, _, fs in os.walk(d):
                 if 'index.html' in fs:
                     rel = os.path.relpath(dp, out).replace(os.sep, '/')
+                    urls, size = got['pada' if rel.endswith('/pada') else sec]
                     urls.append(base + rel + '/')
-                    size += os.path.getsize(os.path.join(dp, 'index.html'))
-            secs[sec] = {'name': to(code, names[sec]), 'urls': sorted(urls), 'bytes': size}
+                    size[0] += os.path.getsize(os.path.join(dp, 'index.html'))
+            for k, (urls, size) in got.items():
+                if urls:   # the Saṃhitā's pada pages are saved on their own
+                    secs[k] = {'name': to(code, names[sec] if k == sec else 'पदपाठः'), 'urls': sorted(urls), 'bytes': size[0]}
         write(out, '%s/offline.json' % code, json.dumps({'home': base + code + '/', 'sections': secs}, ensure_ascii=False))
     write(out, 'manifest.webmanifest', json.dumps({
         'name': 'Taittirīya', 'short_name': 'Taittirīya',
@@ -473,6 +475,7 @@ def main():
                 r.jn = False
                 if getattr(p, 'has_pada', False) and code != 'ta':
                     write(a.out, '%s/%s/pada.html' % (code, p.path), r.pada_blocks(p, padas))
+                    write(a.out, '%s/%s/pada/index.html' % (code, p.path), r.pada_page(p, padas)); n += 1
     ab_index = abhyasa.write_all(S, a.out, a.base, [c for c in a.scripts.split(',') if c != 'ta'])
     for code in a.scripts.split(','):
         if code == 'ta':

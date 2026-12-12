@@ -38,6 +38,16 @@ class Fonts(unittest.TestCase):
     def test_tamil(self):
         self.check('VedicTamilSerif.woff2', 'ta')
 
+    def test_grantha(self):
+        # plain (uncentred) Grantha as R.t gives it: an anudatta goes after the visarga,
+        # र् with an anudatta, and र् kept apart by ZWNJ (र्\mbox{}ह)
+        from tt.render import R
+        text = R('/', 'gr').t(HARD + ' शान्ति॒ः त॒पः॒ ब॒र्॒हिः वर्‌षि॑ष्ठ')
+        for c in '॥।()':
+            text = text.replace(c, '')
+        notdef, dotted = shape(os.path.join(FONTS, 'NotoSerifGrantha.woff2'), text)
+        self.assertEqual((notdef, dotted), (0, 0))
+
     def test_tamil_grantha(self):
         self.check('AgastyaSerifVedic.woff2', 'tg')
 

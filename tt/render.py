@@ -67,7 +67,13 @@ class R:
         self.jn = False          # anusvāra junctions in the parasavarṇa form (tt/junction.py)
 
     def t(self, dev):
-        return e(to(self.c, dev))
+        out = to(self.c, dev)
+        if self.c == 'gr':
+            # outside the running text the marks are not centred (t_text): there the
+            # anudatta goes after the visarga, the order the Grantha shaper takes
+            # (before it, the visarga gets a dotted circle)
+            out = re.sub('([\u0951\u0952\u1cf4]*\u0952[\u0951\u0952\u1cf4]*)(\U00011303)', r'\2\1', out)
+        return e(out)
 
     def t_text(self, dev):
         """Running text. In Grantha each akshara with svaras is wrapped so the
@@ -131,7 +137,7 @@ class R:
                 '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taittirīya">'
                 '<script>window.TT={base:%s,code:%s,tamil:%s,ui:%s};try{var s=localStorage.getItem("tt-prefs"),d=document.documentElement;if(s){d.dataset.prefs=s;var p=JSON.parse(s);'
                 'if(p.theme)d.dataset.theme=p.theme;if(p.size)d.style.setProperty("--fs",p.size+"px");'
-                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps");if(p.pada)d.classList.add("pdv");if(p.pada==="o")d.classList.add("pdo")}}catch(e){}</script>'
+                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps");if(p.pj==="h")d.classList.add("ph")}}catch(e){}</script>'
                 '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
                              GF, fams, selfhost, alts, self.base, self.base, self.base, self.base,
                              json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false',
@@ -182,13 +188,13 @@ class R:
                     '<a href="%s">ஏன்?</a></div></div>' % (self.url('', 'tg'), self.lipis))
         return ''
 
-    def tools(self, numbers=True, sec='', pada=False):
+    def tools(self, numbers=True, sec='', link=None):
         ph = '१०.१' if sec in ('aranyakam', 'kathakam') else '१.२.३'
         return ('<div class="bar" role="group" aria-label="Reading options">'
                 '<label class="tog"><input type="checkbox" id="o-svara" checked> %s</label>'
                 + ('<label class="tog"><input type="checkbox" id="o-num" checked> %s</label>' % self.t('सङ्ख्याः') if numbers else '') +
                 '<label class="tog"><input type="checkbox" id="o-lines" checked> %s</label>'
-                + ('<label class="tog"><input type="checkbox" id="o-pada"> %s</label>' % self.t('पदपाठः') if pada else '') +
+                + ('<a class="tog plink" href="%s">%s</a>' % (link[1], self.t(link[0])) if link else '') +
                 '<label class="tog">%s <input type="range" id="o-size" min="16" max="34" value="21" aria-label="Text size"></label>'
                 '<form class="goto" role="search"><label class="vh" for="goto">Go to a reference</label>'
                 '<input id="goto" placeholder="%s" autocomplete="off" inputmode="decimal"><button aria-label="Go">→</button></form>'
@@ -259,7 +265,7 @@ class R:
         if k == 'note':
             return '<p class="cite">%s</p>' % self.t(it['t'])
         if k == 'center':
-            return '<p class="center">%s</p>' % self.t(it['t'])
+            return '<p class="center">%s</p>' % self.t_text(it['t'])
         if k == 'orn':
             return '<div class="orn" aria-hidden="true">✿ ✿ ✿</div>'
         return ''
@@ -304,10 +310,30 @@ class R:
                 blocks += '<div class="pend">%s</div>' % ''.join('<p>%s</p>' % self.t(l) for l in b['lines'])
         return blocks
 
+    # the members of a compound: ऽ as in printed pada pāṭhas, or a hyphen (Settings, html.ph)
+    AV = '<span class="av"><span class="ag">%s</span><span class="hy">-</span></span>'
+
+    def pada_lines(self, vakyas, end=''):
+        """A pañcāśat's pada pāṭha: a vākya per line, words parted by ।, the end of a ṛk
+        or sentence by ॥; `end` (its number) goes inside the last line."""
+        av = self.AV % self.t('ऽ')
+        lines = []
+        for vk in vakyas:
+            words, stop = [], ''
+            for tok in vk:
+                if tok == '||':
+                    stop = '<span class="pv">%s</span>' % self.t('॥')
+                    continue
+                w = av.join(self.t_text(p) for p in tok.split('-'))
+                words.append('<span class="pw%s">%s</span>' % (' cp' if '-' in tok or ' ' in tok else '', w))
+            lines.append('<span class="vk">%s%s</span>' % (('<span class="pd">%s</span>' % self.t('।')).join(words), stop))
+        if end and lines:
+            lines[-1] = lines[-1][:-7] + end + '</span>'
+        return ''.join(lines)
+
     def pada_blocks(self, page, padas):
-        """The pada pāṭha of a Saṃhitā page (pada.html beside it; reader.js puts each
-        pañcāśat's under its saṃhitā text). A vākya per line, words parted by ।, the
-        members of a compound by ऽ, the end of a ṛk or sentence by ॥."""
+        """The padas of each pañcāśat of a Saṃhitā page (pada.html beside it): reader.js
+        puts one under its saṃhitā text when its पद button is pressed."""
         out = []
         for b in page.blocks:
             if b['k'] != 'anu':
@@ -316,18 +342,45 @@ class R:
                 ref = it.get('ref')
                 if it['k'] != 'p' or not ref or ref not in padas:
                     continue
-                lines = []
-                for vk in padas[ref]:
-                    words, end = [], ''
-                    for tok in vk:
-                        if tok == '||':
-                            end = '<span class="pv">॥</span>'
-                            continue
-                        w = '<span class="av">ऽ</span>'.join(self.t_text(p) for p in tok.split('-'))
-                        words.append('<span class="pw%s">%s</span>' % (' cp' if '-' in tok or ' ' in tok else '', w))
-                    lines.append('<span class="vk">%s%s</span>' % ('<span class="pd">।</span>'.join(words), end))
-                out.append('<div class="pada s-text" data-r="r%s" lang="sa">%s</div>' % (ref.replace('.', '-'), ''.join(lines)))
+                out.append('<div class="pada s-text" data-r="r%s" lang="sa">%s</div>' % (ref.replace('.', '-'), self.pada_lines(padas[ref])))
         return ''.join(out)
+
+    def pada_page(self, page, padas):
+        """The whole pada pāṭha of a Saṃhitā page as a page of its own (pada/ beside it),
+        anuvāka by anuvāka; each pañcāśat's number leads back to it in the saṃhitā."""
+        secs, toc = [], []
+        for b in page.blocks:
+            if b['k'] != 'anu':
+                continue
+            n = b.get('n')
+            pans = []
+            for it in b['items']:
+                ref = it.get('ref')
+                if it['k'] != 'p' or not ref or ref not in padas:
+                    continue
+                rid = 'r' + ref.replace('.', '-')
+                num = ('<a class="pnum" href="../#%s" title="%s">%s</a>' % (rid, ref, self.t('(%s)' % to_deva(it['num'])))
+                       if it.get('num') else '')
+                pans.append('<div class="pan nn" id="%s"><div class="pada s-text" lang="sa">%s</div></div>' % (rid, self.pada_lines(padas[ref], num)))
+            if not pans:
+                continue
+            head = ''
+            if n:
+                ref = b.get('ref') or '%s.%d' % ('.'.join(str(p) for p in page.parts), n)
+                head = '<div class="anu-h"><a class="num" href="../#a%d">%s</a><span class="lbl s-text">%s</span></div>' % (
+                    n, e(ref), self.t('अनुवाकः %s' % to_deva(n)))
+                toc.append('<li><a href="#a%d"><span class="tn">%d</span> <span class="tw">%s</span></a></li>' % (n, n, self.t(self.first_words(b))))
+            secs.append('<section class="anu"%s>%s%s</section>' % (' id="a%d"' % n if n else '', head, ''.join(pans)))
+        toc = ('<details class="toc" open><summary class="s-text">%s</summary><ol>%s</ol></details>' % (
+            self.t('अनुवाकाः %s' % to_deva(len(toc))), ''.join(toc))) if len(toc) > 1 else ''
+        crumbs = self.crumbs(('तैत्तिरीयम्', ''), (SEC_SK[page.section], page.section), (sk_ref(page), page.path), ('पदपाठः', None))
+        body = ('<div class="wrap layout"><aside class="rail">%s</aside><article class="col">'
+                '<div class="crumbs s-text">%s</div><h1 class="s-text">%s</h1><p class="sub s-text">%s</p>%s'
+                '<div class="txt s-text padapage">%s</div></article></div>') % (
+            toc, crumbs, self.t(page.title), self.t('पदपाठः'),
+            self.tools(sec=page.section, link=('← संहिता', '../')), ''.join(secs))
+        return self.page('%s · पदपाठः · %s' % (to(self.c, page.title), page.en), page.path + '/pada', body, on='samhita',
+                         desc='%s, pada pāṭha, with svaras, in %s.' % (page.en, SCRIPTS[self.c][2]))
 
     def text_page(self, page, crumbs, src):
         anus = page.anuvakas()
@@ -354,7 +407,7 @@ class R:
                 '<div class="txt s-text" data-ps="ps.html"%s>%s</div>%s'
                 '<p class="pdf s-text">%s</p></article></div>') % (
             toc, crumbs, self.t(page.title), ('<p class="sub s-text">%s</p>' % self.t(page.sub)) if page.sub else '',
-            cite, self.tools(sec=page.section, pada=getattr(page, 'has_pada', False)),
+            cite, self.tools(sec=page.section, link=('पदपाठः →', 'pada/') if getattr(page, 'has_pada', False) else None),
             ' data-pada="pada.html"' if getattr(page, 'has_pada', False) else '', blocks, nav,
             # the one English line besides the navigation bar (the editor's choice); देवनागरी stays in Devanagari
             'PDF: ' + ' · '.join('<a href="%s"%s>%s</a>' % (u, ' class="dv-name"' if l == 'देवनागरी' else '', e(l)) for l, u in pdfs))

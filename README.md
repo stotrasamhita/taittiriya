@@ -74,10 +74,16 @@ dark), text size, svaras, numbers, line by line, and two ways of writing the tex
 - **Anusvāra between words** (`anus`): as in the .tex, or parasavarṇa. Every text page has a copy of its text
   in that form beside it (`ps.html`), which reader.js swaps in.
 
-- **Pada pāṭha of the Saṃhitā** (`pada`): off, each pañcāśat with its padas beneath, or the padas alone. Any
-  one pañcāśat opens on its own with the पद button by its number. The padas come from the pada TSV
-  (`tt/pada.py`), a vākya per line, words parted by ।, compound members by ऽ; each Saṃhitā page has them
-  beside it in `pada.html`, which reader.js fetches when first wanted.
+- **Pada pāṭha of the Saṃhitā**: each Saṃhitā page has a page of its own, `pada/` beside it (पदपाठः in the
+  bar over the text), anuvāka by anuvāka; each pañcāśat's number there leads back to it in the saṃhitā. One
+  pañcāśat's padas also open under it with the पद button at its end (`pada.html` beside the page, fetched by
+  reader.js when first wanted). The padas come from the pada TSV (`tt/pada.py`): a vākya per line, words
+  parted by ।. Compound members (`pj`): ऽ as in printed pada pāṭhas (the default), or a hyphen; both are in
+  the page (`.av .ag`, `.av .hy`) and the class `ph` on `<html>` picks one. Offline, the pada pages are saved
+  as their own section.
+- **Grantha outside the running text** (`R.t`: centred lines, headings): the marks are not centred there, and an
+  anudatta goes after the visarga, the order Noto Serif Grantha shapes (before it, a dotted circle). Centred
+  lines (`center` items) now go through `t_text` like the rest of the text.
 
 The tabs (Read, Search, Settings, About) sit in the masthead on wide screens and at the foot on phones.
 A correction reported while either option is on says so in the issue.

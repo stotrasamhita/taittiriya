@@ -45,7 +45,6 @@
           var b = ev.target.closest('button'); if (!b) return;
           var sec = byKey[b.dataset.k], urls = [data.home].concat(sec.urls);
           if (prefs.anus === 'p') urls = urls.concat(sec.urls.map(function (u) { return u + 'ps.html'; }));
-          if (prefs.pada) urls = urls.concat(sec.urls.filter(function (u) { return /\/samhita\/\d/.test(u); }).map(function (u) { return u + 'pada.html'; }));
           navigator.serviceWorker.ready.then(function (reg) {
             var ch = new MessageChannel();
             ch.port1.onmessage = function (m) {
@@ -99,8 +98,10 @@
   });
 
   // reading options, kept in tt-prefs: theme, size, svara, num, lines, pe (pañcāśat ends:
-  // s saṃhitā / p pada), anus (anusvāra junctions: a anusvāra / p parasavarṇa)
+  // s saṃhitā / p pada), anus (anusvāra junctions: a anusvāra / p parasavarṇa), pj (compound
+  // members in the pada pāṭha: ऽ / h hyphen)
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
+  delete prefs.pada;   // the old पदपाठ setting: now a page of its own
   var MARKS = /[॒॑᳚᳴]/g, saved = null;
   function svaras(on) {
     var root = document.querySelector('.txt'); if (!root) return;
@@ -129,7 +130,8 @@
       if (!r.ok) throw r; return r.text();
     }).then(function (html) { if (psOn) put(html); }).catch(function () { psOn = false; doc.classList.remove('ps'); });
   }
-  // the pada pāṭha (pada.html beside a Saṃhitā page): under each pañcāśat, all or one by one
+  // a pañcāśat's padas (pada.html beside a Saṃhitā page) under it, opened by its पद button;
+  // the whole pada pāṭha is a page of its own (pada/)
   var padaHtml = null, padaWait = null;
   function padaLoad() {
     if (!txt || !txt.dataset.pada) return Promise.reject();
@@ -172,8 +174,7 @@
     });
     document.addEventListener('tt-text', function () {   // the text was swapped: buttons and padas again
       padaButtons();
-      if (prefs.pada) padaPut().catch(function () {});
-      else txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
+      txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
     });
     padaButtons();
   }
@@ -190,35 +191,27 @@
     svaras(prefs.svara !== false);
     document.body.classList.toggle('nosv', prefs.svara === false);
     junctions(prefs.anus === 'p');
-    doc.classList.toggle('pdv', !!prefs.pada);
-    doc.classList.toggle('pdo', prefs.pada === 'o');
-    if (txt && txt.dataset.pada) {
-      if (prefs.pada) padaPut().catch(function () {});
-      else txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
-    }
+    doc.classList.toggle('ph', prefs.pj === 'h');
+    if (txt && txt.dataset.pada) txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
   }
   function save() { set('tt-prefs', JSON.stringify(prefs)); apply(); }
   // controls: the bar over the text (ids) and the settings page (data-k)
   function bind(el, key) {
     if (!el) return;
-    if (el.type === 'checkbox' && key === 'pada') {
-      el.checked = !!prefs.pada;
-      el.addEventListener('change', function () { if (el.checked) prefs.pada = 'b'; else delete prefs.pada; save(); });
-    } else if (el.type === 'checkbox') {
+    if (el.type === 'checkbox') {
       el.checked = prefs[key] !== false;
       el.addEventListener('change', function () { prefs[key] = el.checked; save(); });
     } else if (el.type === 'range') {
       if (prefs[key]) el.value = prefs[key];
       el.addEventListener('input', function () { prefs[key] = +el.value; save(); });
     } else if (el.type === 'radio') {
-      var dflt = { theme: '', pe: 's', anus: 'a', pada: '' }[key];
+      var dflt = { theme: '', pe: 's', anus: 'a', pj: '' }[key];
       el.checked = (prefs[key] === undefined ? dflt : prefs[key]) === el.value;
       el.addEventListener('change', function () { if (el.checked) { if (el.value === dflt) delete prefs[key]; else prefs[key] = el.value; save(); } });
     }
   }
   bind(document.getElementById('o-svara'), 'svara'); bind(document.getElementById('o-num'), 'num');
   bind(document.getElementById('o-lines'), 'lines'); bind(document.getElementById('o-size'), 'size');
-  bind(document.getElementById('o-pada'), 'pada');
   document.querySelectorAll('[data-k]').forEach(function (box) {
     var key = box.dataset.k;
     if (box.tagName === 'INPUT') bind(box, key);
