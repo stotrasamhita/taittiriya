@@ -317,7 +317,7 @@ class R:
         """A pañcāśat's pada pāṭha: a vākya per line, words parted by ।, the end of a ṛk
         or sentence by ॥; `end` (its number) goes inside the last line."""
         av = self.AV % self.t('ऽ')
-        lines = []
+        lines, prev_stop = [], ''
         for vk in vakyas:
             words, stop = [], ''
             for tok in vk:
@@ -326,7 +326,11 @@ class R:
                     continue
                 w = av.join(self.t_text(p) for p in tok.split('-'))
                 words.append('<span class="pw%s">%s</span>' % (' cp' if '-' in tok or ' ' in tok else '', w))
-            lines.append('<span class="vk">%s%s</span>' % (('<span class="pd">%s</span>' % self.t('।')).join(words), stop))
+            # run together (flow), a vākya follows the one before after the same । as between
+            # words, not a bare space (अतिष्ठत् । ते, 6.2.7.1), unless that one ended with ॥
+            lead = '<span class="pd vs">%s</span>' % self.t('।') if lines and not prev_stop else ''
+            lines.append('<span class="vk">%s%s%s</span>' % (lead, ('<span class="pd">%s</span>' % self.t('।')).join(words), stop))
+            prev_stop = stop
         if end and lines:
             lines[-1] = lines[-1][:-7] + end + '</span>'
         return ''.join(lines)

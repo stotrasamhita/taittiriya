@@ -313,6 +313,7 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 .pan.po .pada { display: block; }
 .pada .vk { display: block; }
 .flow .pada .vk { display: inline; } .flow .pada .vk + .vk::before { content: " "; }
+.pada .vs { display: none; } .flow .pada .vs { display: inline; margin-left: 0; }   /* the । between vākyas run together */
 .pada .pw { border-radius: 6px; padding: 0 1px; }
 .pada .pw:hover { background: var(--soft-line); }
 .pada .pd { color: var(--gold); margin: 0 .45em; opacity: .75; }
