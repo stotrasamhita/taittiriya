@@ -83,6 +83,11 @@ dark), text size, svaras, numbers, line by line, and two ways of writing the tex
   as their own section.
 - **Spacing** (`sp`): compact, cozy (the default), comfortable. One factor `--sp` (classes `spc`/`spr` on `<html>`)
   scales the line height and the gaps between pañcāśats, in the saṃhitā and the pada pāṭha.
+- **Compact padas**: `--lhp` per script, the least line height at which one pada line's svaras keep clear
+  of the next (measured from the rendered ink of 1289 pada lines per script, 2026-12-13).
+- **Dandas** (`.dn` in the running text, `.pd`/`.pv` in the padas) come from the Devanagari font, much taller
+  than Telugu or Malayalam letters: `--dk`/`--dy` per script size them to the letters, on the baseline. In the
+  padas the । follows its word closely (.065em) with a space after it.
 - **App icons**: `python3 fonts/build_icons.py` draws तै centred on the brand colour (`static/icons/`).
 - **Grantha outside the running text** (`R.t`: centred lines, headings): the marks are not centred there, and an
   anudatta goes after the visarga, the order Noto Serif Grantha shapes (before it, a dotted circle). Centred

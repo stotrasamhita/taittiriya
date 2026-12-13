@@ -21,6 +21,10 @@ REPO = 'https://github.com/stotrasamhita/vedamantra-book'
 GR_PDF = 'https://github.com/stotrasamhita/vedamantra-book-grantha/releases/download/pdfs/'
 
 
+# dandas, wrapped so CSS can give them the height of the script's letters (they come
+# from the Devanagari font, much taller than Telugu or Malayalam letters)
+DANDA = re.compile('([।॥]+)')
+
 SEC_SK = {'samhita': 'संहिता', 'brahmanam': 'ब्राह्मणम्', 'aranyakam': 'आरण्यकम्', 'kathakam': 'काठकम्', 'suktani': 'सूक्तानि'}
 CITE_SK = {'TS': 'तैत्तिरीयसंहिता', 'TB': 'तैत्तिरीयब्राह्मणम्', 'TA': 'तैत्तिरीयारण्यकम्'}
 # strings the reader script shows (offline saving), given per page in its script
@@ -80,6 +84,9 @@ class R:
         marks can be centred over the whole conjunct: the real marks stay in
         the text (hidden, so copying and search keep them) and CSS draws them
         again from data-a (above) / data-b (below)."""
+        return DANDA.sub(r'<span class="dn">\1</span>', self._t_text(dev))
+
+    def _t_text(self, dev):
         out = to(self.c, dev)
         if self.c != 'gr':
             return e(out)
@@ -330,8 +337,10 @@ class R:
                 words.append('<span class="pw%s">%s</span>' % (' cp' if '-' in tok or ' ' in tok else '', w))
             # run together (flow), a vākya follows the one before after the same । as between
             # words, not a bare space (अतिष्ठत् । ते, 6.2.7.1), unless that one ended with ॥
-            lead = '<span class="pd vs">%s</span>' % self.t('।') if lines and not prev_stop else ''
-            lines.append('<span class="vk">%s%s%s</span>' % (lead, ('<span class="pd">%s</span>' % self.t('।')).join(words), stop))
+            # (a space opening a line is dropped, so in lines it shows nothing). The । follows
+            # its word closely and a space comes after it (the editor, 2026-12-13).
+            lead = ('<span class="pd vs">%s</span> ' % self.t('।') if not prev_stop else ' ') if lines else ''
+            lines.append('<span class="vk">%s%s%s</span>' % (lead, ('<span class="pd">%s</span> ' % self.t('।')).join(words), stop))
             prev_stop = stop
         if end and lines:
             lines[-1] = lines[-1][:-7] + end + '</span>'

@@ -102,6 +102,12 @@ h1 { color: var(--head); font-size: clamp(26px, 4vw, 36px); line-height: 1.35; m
 .goto button { font: 600 13px var(--f-ui); border: 0; border-radius: 8px; padding: 6px 12px; background: var(--brand); color: var(--on-brand); cursor: pointer; }
 
 .txt { font-size: var(--fs); line-height: calc(var(--lh) * var(--sp)); }
+/* dandas come from the Devanagari font: sized to the letters of each script, standing on
+   the baseline (--dk scale, --dy the depth below the baseline, in the danda's own em;
+   measured from the rendered letters, 2026-12-13) */
+.dn, .pada .pd, .pada .pv { font-size: calc(1em * var(--dk, 1)); position: relative; top: calc(-1em * var(--dy, 0)); }
+.dn .dn { font-size: 1em; top: 0; }
+.s-te { --dk: .64; --dy: .13; } .s-ml { --dk: .84; --dy: .055; } .s-gr { --dk: .91; } .s-tg { --dk: .9; }
 /* spacing (Settings): compact, cozy (the default), comfortable; the text and the padas */
 .spc { --sp: .82; } .spr { --sp: 1.2; }
 .txt p { margin: 0; overflow-wrap: anywhere; }
@@ -314,12 +320,12 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
   background: var(--soft); border-radius: 0 12px 12px 0; font-size: .86em; line-height: calc(var(--lh) * .95 * var(--sp)); }
 .pan.po .pada { display: block; }
 .pada .vk { display: block; }
-.flow .pada .vk { display: inline; } .flow .pada .vk + .vk::before { content: " "; }
-.pada .vs { display: none; } .flow .pada .vs { display: inline; margin-left: 0; }   /* the । between vākyas run together */
+.flow .pada .vk { display: inline; }
+.pada .vs { display: none; } .flow .pada .vs { display: inline; }   /* the । between vākyas run together */
 .pada .pw { border-radius: 6px; padding: 0 1px; }
 .pada .pw:hover { background: var(--soft-line); }
-.pada .pd { color: var(--gold); margin: 0 .45em; opacity: .75; }
-.pada .pv { color: var(--gold); margin-left: .4em; }
+.pada .pd { color: var(--gold); margin-left: .065em; opacity: .75; }   /* a quarter space before, a space after (in the text) */
+.pada .pv { color: var(--gold); margin-left: .065em; }
 .pada .av { color: var(--accent); font-weight: 600; }
 /* compound members: ऽ, or a hyphen (Settings) */
 .pada .av .hy, .ph .pada .av .ag { display: none; }
@@ -328,6 +334,11 @@ i.mk { font-style: normal; font-family: var(--f-text); font-size: 17px; color: v
 /* the pada pāṭha as a page of its own (pada/) */
 .padapage .pada { display: block; margin: 0; background: none; border-left: 0; padding: 0; font-size: 1em; line-height: calc(var(--lh) * var(--sp)); }
 .padapage .pan { margin-bottom: calc(14px * var(--sp) * var(--sp)); }
+/* compact padas: the least line height at which the svaras of one line keep clear of the next,
+   per script (the deepest and the highest ink over 1289 pada lines, plus .06em; 2026-12-13) */
+.s-dv { --lhp: 1.06; } .s-te { --lhp: 1.35; } .s-kn { --lhp: 1.14; } .s-ml { --lhp: 1.02; }
+.s-gr { --lhp: 1.73; } .s-tg { --lhp: 1.1; } .s-ta { --lhp: 1.3; }
+.spc .pada, .spc .padapage .pada { line-height: var(--lhp); }
 .padapage a.pnum:hover { text-decoration: underline; }
 .bar .plink { font-family: var(--f-text); color: var(--accent); font-weight: 600; text-decoration: none; }
 .bar .plink:hover { text-decoration: underline; }
