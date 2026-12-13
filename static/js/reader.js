@@ -99,7 +99,7 @@
 
   // reading options, kept in tt-prefs: theme, size, svara, num, lines, pe (pañcāśat ends:
   // s saṃhitā / p pada), anus (anusvāra junctions: a anusvāra / p parasavarṇa), pj (compound
-  // members in the pada pāṭha: ऽ / h hyphen)
+  // members in the pada pāṭha: ऽ / h hyphen), sp (spacing: c compact / cozy / r comfortable)
   var prefs = {}; try { prefs = JSON.parse(get('tt-prefs', '{}')) || {}; } catch (e) {}
   delete prefs.pada;   // the old पदपाठ setting: now a page of its own
   var MARKS = /[॒॑᳚᳴]/g, saved = null;
@@ -192,6 +192,7 @@
     document.body.classList.toggle('nosv', prefs.svara === false);
     junctions(prefs.anus === 'p');
     doc.classList.toggle('ph', prefs.pj === 'h');
+    doc.classList.toggle('spc', prefs.sp === 'c'); doc.classList.toggle('spr', prefs.sp === 'r');
     if (txt && txt.dataset.pada) txt.querySelectorAll('.pan.po').forEach(function (p) { padaPut(p).catch(function () {}); });
   }
   function save() { set('tt-prefs', JSON.stringify(prefs)); apply(); }
@@ -205,7 +206,7 @@
       if (prefs[key]) el.value = prefs[key];
       el.addEventListener('input', function () { prefs[key] = +el.value; save(); });
     } else if (el.type === 'radio') {
-      var dflt = { theme: '', pe: 's', anus: 'a', pj: '' }[key];
+      var dflt = { theme: '', pe: 's', anus: 'a', pj: '', sp: '' }[key];
       el.checked = (prefs[key] === undefined ? dflt : prefs[key]) === el.value;
       el.addEventListener('change', function () { if (el.checked) { if (el.value === dflt) delete prefs[key]; else prefs[key] = el.value; save(); } });
     }

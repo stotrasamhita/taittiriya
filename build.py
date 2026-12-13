@@ -207,7 +207,7 @@ def pe_example(S):
 
 def settings_page(r, S):
     """Settings: script, theme, text size, svaras, numbers, lines, the two ways of
-    writing the text (pañcāśat ends, anusvāra junctions) and the pada pāṭha's compound mark. Kept in localStorage tt-prefs
+    writing the text (pañcāśat ends, anusvāra junctions), the pada pāṭha's compound mark and spacing. Kept in localStorage tt-prefs
     by reader.js; every reading page follows them."""
     from tt.junction import parasavarna
     T = r.t_text
@@ -233,6 +233,9 @@ def settings_page(r, S):
             + row('Theme', seg('theme', [('', 'Auto'), ('light', 'Light'), ('dark', 'Dark')]))
             + row('Text size', '<input type="range" data-k="size" min="16" max="34" value="21" aria-label="Text size">',
                   ex='<p class="sample s-text">%s</p>' % T('इ॒षे त्वो॒र्जे त्वा॑ वा॒यवः॑ स्थ'))
+            + row('Spacing', seg('sp', [('c', 'Compact'), ('', 'Cozy'), ('r', 'Comfortable')]),
+                  'Between the lines and the pañcāśats, in the saṃhitā and the pada pāṭha.',
+                  ex='<p class="sample s-text">%s<br>%s</p>' % (T('इ॒षे त्वो॒र्जे त्वा॑ वा॒यवः॑ स्थो॒पा॒यवः॑ स्थ दे॒वो वः॑'), T('स॒वि॒ता प्रार्प॑यतु॒ श्रेष्ठ॑तमाय॒ कर्म॑णे')))
             + row('Reading', '<div class="togs">%s%s%s</div>' % (
                 tog('svara', 'Svaras'), tog('num', 'Numbers of pañcāśats and verses'), tog('lines', 'Line by line')))
             + row('End of a pañcāśat inside a sentence',

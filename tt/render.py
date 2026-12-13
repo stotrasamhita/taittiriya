@@ -137,7 +137,7 @@ class R:
                 '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taittirīya">'
                 '<script>window.TT={base:%s,code:%s,tamil:%s,ui:%s};try{var s=localStorage.getItem("tt-prefs"),d=document.documentElement;if(s){d.dataset.prefs=s;var p=JSON.parse(s);'
                 'if(p.theme)d.dataset.theme=p.theme;if(p.size)d.style.setProperty("--fs",p.size+"px");'
-                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps");if(p.pj==="h")d.classList.add("ph")}}catch(e){}</script>'
+                'if(p.pe==="p")d.classList.add("pp");if(p.anus==="p")d.classList.add("ps");if(p.pj==="h")d.classList.add("ph");if(p.sp)d.classList.add("sp"+p.sp)}}catch(e){}</script>'
                 '</head>' % (SCRIPTS[c][3], c, e(title), e(desc or 'The Taittirīya Saṃhitā, Brāhmaṇa and Āraṇyaka with svaras, in six scripts.'),
                              GF, fams, selfhost, alts, self.base, self.base, self.base, self.base,
                              json.dumps(self.base), json.dumps(c), 'true' if self.has_tamil(path) else 'false',

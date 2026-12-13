@@ -81,6 +81,9 @@ dark), text size, svaras, numbers, line by line, and two ways of writing the tex
   parted by ।. Compound members (`pj`): ऽ as in printed pada pāṭhas (the default), or a hyphen; both are in
   the page (`.av .ag`, `.av .hy`) and the class `ph` on `<html>` picks one. Offline, the pada pages are saved
   as their own section.
+- **Spacing** (`sp`): compact, cozy (the default), comfortable. One factor `--sp` (classes `spc`/`spr` on `<html>`)
+  scales the line height and the gaps between pañcāśats, in the saṃhitā and the pada pāṭha.
+- **App icons**: `python3 fonts/build_icons.py` draws तै centred on the brand colour (`static/icons/`).
 - **Grantha outside the running text** (`R.t`: centred lines, headings): the marks are not centred there, and an
   anudatta goes after the visarga, the order Noto Serif Grantha shapes (before it, a dotted circle). Centred
   lines (`center` items) now go through `t_text` like the rest of the text.
