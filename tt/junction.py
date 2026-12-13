@@ -44,4 +44,10 @@ CONS_SPACE = re.compile('([क-ह]्[' + MARKS + ']*)[  ]+(?=[क-ह])')
 
 
 def join_consonants(text):
-    return CONS_SPACE.sub(r'\1', text)
+    # न् before य or व stays apart, as the .tex has it on purpose (अ॒स्मान् विश्वा, वि॒द्वान् येभि॑;
+    # the editor, 2026-12-13)
+    def sub(m):
+        if m.group(1)[0] == 'न' and text[m.end()] in 'यव':
+            return m.group(0)
+        return m.group(1)
+    return CONS_SPACE.sub(sub, text)
