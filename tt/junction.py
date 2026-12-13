@@ -43,11 +43,17 @@ def parasavarna(text):
 CONS_SPACE = re.compile('([क-ह]्[' + MARKS + ']*)[  ]+(?=[क-ह])')
 
 
+# Pairs the .tex keeps apart on purpose, so the join leaves them (the editor, 2026-12-13). Counted
+# over the Saṃhitā against its pada, spaced / joined: न् य 162/0, न् व 63/8, न् ह 28/1, द् घ 16/0
+# (द्घ reads badly in most fonts), ङ् + any 13/3. Every other pair is mostly joined (त् त 168/513,
+# त् प 46/504, न् प 28/159 ...): there the space is TeX's line breaking.
+APART = {'न': 'यवह', 'द': 'घ', 'ङ': None}          # None: before any consonant
+
+
 def join_consonants(text):
-    # न् before य or व stays apart, as the .tex has it on purpose (अ॒स्मान् विश्वा, वि॒द्वान् येभि॑;
-    # the editor, 2026-12-13)
     def sub(m):
-        if m.group(1)[0] == 'न' and text[m.end()] in 'यव':
+        last, nxt = m.group(1)[0], text[m.end()]
+        if last in APART and (APART[last] is None or nxt in APART[last]):
             return m.group(0)
         return m.group(1)
     return CONS_SPACE.sub(sub, text)
